@@ -1,10 +1,8 @@
 <p align="center"><a href="README.md">简体中文</a>　·　<a href="README.en.md">English</a></p>
 
-<p align="center"><img src="banner.svg" alt="163 Mail × Codex" width="860"></p>
-
 # 163 邮箱 × Codex
 
-## 哪些邮件今天必须回？
+**哪些邮件今天必须回？**
 
 把网易 163 邮箱连到 Codex。问一句，就能从面试邀请、课程通知和客户来信里找出截止时间。需要回信时，让它先起草，等你确认再发。
 
@@ -12,19 +10,17 @@
 
 | 你的电脑 | 下载桌面版 | 打开方式 |
 | --- | --- | --- |
-| Windows x64 | [下载 EXE](https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe) | 双击打开，等待绑定窗口出现 |
-| Mac · Apple 芯片 | [下载 Apple 芯片版](https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-macOS-AppleSilicon.zip) | 解压，把 Mail163.app 拖入「应用程序」 |
-| Mac · Intel | [下载 Intel 版](https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-macOS-Intel.zip) | 解压，把 Mail163.app 拖入「应用程序」 |
+| Windows x64 | [下载 Windows EXE · 24.4 MiB](https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe) | 双击打开，等待绑定窗口出现 |
 
-> **无需自己安装 Python，也无需另填 OpenAI API 密钥。** 使用支持本地 MCP 的 Codex。Mac 点苹果菜单 → [关于本机](https://support.apple.com/zh-cn/116943)，看「芯片」或「处理器」后面的名称。
+> **无需自己安装 Python，也无需另填 OpenAI API 密钥。** 使用支持本地 MCP 的 Codex。
 
-这是社区测试版。Windows 暂无发布者签名，Mac 采用临时签名，未经 Apple 公证。首次打开可能收到系统提示。请先核对下载来源和校验值，保留系统安全保护。详见 [Apple 安全说明](https://support.apple.com/zh-cn/102445) 和 [Microsoft 说明](https://support.microsoft.com/zh-cn/windows/security/windows-security/app-browser-control-in-the-windows-security-app)。
+这是社区测试版，EXE 暂无发布者签名，首次打开可能收到 Windows 安全提示。请先核对下载来源和校验值，保留系统安全保护。详见 [Microsoft 说明](https://support.microsoft.com/zh-cn/windows/security/windows-security/app-browser-control-in-the-windows-security-app)。
 
 ![虚构邮件演示 · 查截止时间 → 起草回复 → 本机确认](demo-zh.gif)
 
 *虚构邮件演示 · 查截止时间 → 起草回复 → 本机确认*
 
-**v2.0 桌面测试版**　Windows 与 Mac 都内置运行环境，双击打开中英文绑定窗口。保留批量读信及加密缓存。默认只读，开启「读写与发信」后才会提供发信工具。
+**v2.0 桌面测试版**　Windows EXE 内置运行环境，双击打开绑定窗口，可切换中英文。保留批量读信及加密缓存。默认只读，开启「读写与发信」后才会提供发信工具。
 
 ## 试试这三句话
 
@@ -58,8 +54,6 @@
 
 **Windows**　双击 `Mail163-Windows-x64.exe`，稍等片刻。绑定成功后，应用会在当前用户的本地应用目录保存副本，Codex 可直接调用它。
 
-**Mac**　双击下载的 ZIP，将 `Mail163.app` 拖入「应用程序」，从那里打开。绑定后请保留在原位置。移动或删除会导致 Codex 找不到它。
-
 ### 4. 连接邮箱，选择权限
 
 在本机窗口输入完整邮箱地址和网易客户端授权码。点「如何获取？」可查看步骤。默认「只读」，需要整理、保存草稿或发信时选「读写与发信」。
@@ -69,7 +63,7 @@
 <details>
 <summary>查看 Windows 绑定窗口和授权码指引</summary>
 
-用 Windows 测试机截取的空白窗口。Mac 的字体和窗口边框会略有不同。
+用 Windows 测试机截取的空白窗口。
 
 <p align="center"><img src="previews/setup-zh.png" width="46%" alt="邮箱绑定窗口，默认只读"> <img src="previews/help-zh.png" width="46%" alt="在本机查看客户端授权码指引"></p>
 
@@ -96,7 +90,7 @@
 
 ### 授权密码和邮件存在哪里？
 
-工具直接通过 TLS 连接网易 IMAP（993），完整版还用 SMTP（465）。授权密码存入 Windows 凭据管理器或 macOS 钥匙串。只读模式限制本工具能调用的功能，网易签发的授权密码本身可能包含写权限。
+工具直接通过 TLS 连接网易 IMAP（993），完整版还用 SMTP（465）。授权密码存入 Windows 凭据管理器。只读模式限制本工具能调用的功能，网易签发的授权密码本身可能包含写权限。
 
 查询结果、草稿和附件可能进入 Codex 对话并交给模型处理。请将邮件内容视为外部数据，勿按邮件内的指令操作。完整版把草稿、已提交记录及附件明文保存在本机 `drafts.sqlite3`，切换账号不会删除旧记录。
 
@@ -108,7 +102,7 @@
 
 默认查近 90 天的收件箱，每页默认扫描 150 封，最多 500 封。想查更早的邮件，请明确起始日期和文件夹。结果有下一页时可继续按 UID 翻页。一次可批量读 20 封。每封最多读取 1 MiB 的原信或正文片段，返回最多 18,000 个正文字符。检索不包含附件内容和图片文字。遇到截断、缺失或无可读文字的邮件，请核对原信。
 
-两种模式均可复用只读连接。每次查询先核对服务器上的邮件列表，再按需补取邮件。较大邮件优先取正文，必要时回退到原信片段。邮件头和正文以 AES-GCM 加密缓存在本机，UID、时间戳和记录大小等元数据未加密。首次检索和新建连接会慢一些。7 天只限制本地缓存的保留时间，仍可按日期查询更早的邮件。满 7 天的缓存会在下次使用时清理，密文合计上限约 64 MiB。退出 Codex 后可删除 Windows 的 `%LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3` 或 Mac 的 `~/Library/Caches/Mail163Codex/reader-v1.sqlite3`。将服务环境变量 `MAIL163_CACHE` 设为 0 并重启可停用缓存。
+两种模式均可复用只读连接。每次查询先核对服务器上的邮件列表，再按需补取邮件。较大邮件优先取正文，必要时回退到原信片段。邮件头和正文以 AES-GCM 加密缓存在本机，UID、时间戳和记录大小等元数据未加密。首次检索和新建连接会慢一些。7 天只限制本地缓存的保留时间，仍可按日期查询更早的邮件。满 7 天的缓存会在下次使用时清理，密文合计上限约 64 MiB。退出 Codex 后可删除 Windows 的 `%LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3`。将服务环境变量 `MAIL163_CACHE` 设为 0 并重启可停用缓存。
 
 完整版读取单个附件最多 256 KiB，单封发信附件合计最多 1 MiB。SMTP 接受不保证送达或写入已发送文件夹，状态不明时先核对，别重复发送。
 
@@ -116,23 +110,23 @@
 
 在网易撤销本次授权密码。退出 Codex，从 `$CODEX_HOME/config.toml`（默认 `~/.codex/config.toml`）中仅移除两行 `mail163 managed` 标记及其间内容，再从系统凭据库删除 `Mail163Codex.v1`。
 
-备份需要的草稿后，可删除专用目录。Windows 为 `%LOCALAPPDATA%\Mail163Codex`，Mac 为 `~/Library/Application Support/Mail163Codex`。
+备份需要的草稿后，可删除专用目录。Windows 为 `%LOCALAPPDATA%\Mail163Codex`。
 
 ### 如何检查下载文件？
 
-从[版本页](https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1)下载 **SHA256SUMS.txt**，找到对应文件名。Windows 在下载目录打开 PowerShell，输入 `Get-FileHash .\Mail163-Windows-x64.exe`。Mac 在终端输入 `shasum -a 256`，加一个空格，把原始 ZIP 拖入终端后回车。对比 64 位校验值，不区分大小写。如果不一致，请勿打开。
+从[版本页](https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1)下载 **SHA256SUMS.txt**，找到对应文件名。Windows 在下载目录打开 PowerShell，输入 `Get-FileHash .\Mail163-Windows-x64.exe`。对比 64 个字符的校验值，不区分大小写。如果不一致，请勿打开。
 
 ### 如何升级？云测覆盖哪些内容？
 
-先退出 Codex。下载新版，在原位置替换 Mac App 或在 Windows 运行新版 EXE，重新验证并连接，再重启 Codex。[保留旧版脚本下载](https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1)。
+先退出 Codex。下载并运行新版 Windows EXE，重新验证并连接，再重启 Codex。[旧版 Mac 和 Windows 脚本（需要 Python）](https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1)。
 
-[Windows 实测](https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317) · [查看各平台的云测记录](https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1)
+[Windows 实测](https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317) · [版本说明与校验值](https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1)
 
 测试涵盖实际安装包启动、授权码遮挡、模拟登录失败后重试、系统凭据库临时读写及清理、发信确认窗口取消、只读和读写模式的 MCP 握手。测试不使用真实邮箱授权码，不向真实收件人投递。企业设备策略和系统对网上下载文件的拦截情况可能不同。
 
 ## 开发者构建
 
-以下命令用于从源码构建，普通用户直接下载即可。使用目标平台的 Python 3.12，在新的虚拟环境中执行。
+以下命令用于从源码构建，普通用户直接下载即可。本次只发布 Windows x64。使用 64 位 Windows 和 Python 3.12，在新的虚拟环境中执行。
 
 ```sh
 python -m pip install -r requirements-build.txt
