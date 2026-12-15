@@ -55,9 +55,16 @@ def exercise(package, home):
         assert platform.machine() in subprocess.check_output(["lipo","-archs",str(exe)], text=True)
         # Let LaunchServices start the frozen app, not just the source interpreter.
         out = home / "launch.json"
-        subprocess.run(["open", "-W", "-n", "--stdout", str(out), str(app), "--args", "--self-test"],
-                       check=True, timeout=55)
-        assert json.loads(out.read_text())["ui"] == "OK"
+        err = home / "launch.err"
+        out.touch()
+        err.touch()
+        try:
+            subprocess.run(["/usr/bin/open", "-W", "-n", "--stdout", str(out), "--stderr",
+                            str(err), str(app), "--args", "--self-test"], check=True, timeout=55)
+            assert json.loads(out.read_text(encoding="utf-8"))["ui"] == "OK"
+        except Exception:
+            sys.stderr.buffer.write(err.read_bytes()[-3200:])
+            raise
         print("PASS LaunchServices opened the downloaded .app", flush=True)
     else:
         exe = download / package.name
