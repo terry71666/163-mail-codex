@@ -26,7 +26,7 @@ jobs:
           import hashlib, pathlib, shutil, sys, urllib.request, zipfile
           target = 'mac' if sys.platform == 'darwin' else 'windows'
           name = 'mail163-' + target
-          blob = urllib.request.urlopen('https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.2/' + name + '.zip', timeout=45).read()
+          blob = urllib.request.urlopen('https://github.com/terry71666/163-mail-codex/releases/download/v1.1.0-beta.1/' + name + '.zip', timeout=45).read()
           assert hashlib.sha256(blob).hexdigest() + '  ' + name + '.zip' in pathlib.Path('SHA256SUMS.txt').read_text().splitlines()
           pathlib.Path('test.zip').write_bytes(blob)
           with zipfile.ZipFile('test.zip') as f:
