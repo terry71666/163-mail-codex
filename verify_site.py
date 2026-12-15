@@ -49,13 +49,21 @@ def check_site():
             assert url[1:] in page.ids
         else:
             assert urlsplit(url).scheme=="https"
-    assert sorted(page.images)==["demo-en.gif","demo-zh.gif"]
+    screenshots = [f"previews/{page}-{lang}.png" for page in ("setup", "help") for lang in ("zh", "en")]
+    assert sorted(page.images) == sorted(["demo-en.gif","demo-zh.gif", *screenshots])
     for img in page.images:
-        assert (ROOT/img).read_bytes().startswith(b"GIF8")
+        data = (ROOT/img).read_bytes()
+        if img.endswith(".png"):
+            assert data.startswith(b"\x89PNG\r\n\x1a\n") and data[16:24] == bytes.fromhex("000001ec0000027a")
+        else:
+            assert data.startswith(b"GIF8")
     expected=Counter({PREFIX+item:2 for item in FILES})
     assert Counter(link for link in page.links if "/releases/download/" in link)==expected
     for name in ("README.md","README.en.md"):
         doc=(ROOT/name).read_text("utf-8")
+        lang = "en" if ".en." in name else "zh"
+        for asset in screenshots:
+            assert doc.count(asset) == int(asset.endswith("-" + lang + ".png"))
         for link in expected:
             assert doc.count(link)==1
         assert "install-windows.cmd" not in doc and "install-mac.command" not in doc
