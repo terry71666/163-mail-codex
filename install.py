@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-FILES = ("netease_actions.py", "netease_core.py", "confirm.py")
+FILES = ("netease_actions.py", "netease_core.py", "reader.py", "confirm.py")
 BEGIN = "# >>> mail163 managed v1"
 END = "# <<< mail163 managed v1"
 

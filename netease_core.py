@@ -14,7 +14,6 @@ from html.parser import HTMLParser
 from typing import Any
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
-MAX_SEARCH_READ = 131072
 
 
 def vault():
@@ -152,7 +151,10 @@ def body_text(message) -> str:
     if part is None or part.get_content_disposition() == "attachment":
         return ""
     try:
-        value = part.get_content(errors="replace")
+        if part.get_content_charset() in ("gb2312", "gbk", "x-gbk"):
+            value = (part.get_payload(decode=True) or b"").decode("gb18030", "replace")
+        else:
+            value = part.get_content(errors="replace")
     except (LookupError, ValueError):
         value = (part.get_payload(decode=True) or b"").decode("utf-8", "replace")
     if not isinstance(value, str):
@@ -168,124 +170,6 @@ def parse_email(raw: bytes):
     return BytesParser(policy=policy.default).parsebytes(raw)
 
 
-
 def register_reader(server):
-    from mcp.types import ToolAnnotations
-
-    def open_mailbox():
-        return connect(load_binding())
-
-    readonly = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True)
-
-    @server.tool(annotations=readonly, structured_output=True)
-    def list_folders() -> dict[str, Any]:
-        """List readable mailbox folders. The default search folder is INBOX."""
-        with open_mailbox() as client:
-            return {"folders": list(folders_for(client))}
-
-    @server.tool(annotations=readonly, structured_output=True)
-    def search_mail(
-        folder: str = "INBOX",
-        since: date | None = None,
-        until: date | None = None,
-        sender: str = "",
-        subject: str = "",
-        keyword: str = "",
-        include_body: bool = False,
-        limit: int = 15,
-        scan_limit: int = 150,
-    ) -> dict[str, Any]:
-        """Search one folder by dates, sender, subject and keyword. Dates are YYYY-MM-DD and
-        inclusive. With neither date it searches the last 90 days. Sender and subject are
-        case-insensitive substrings. Keyword matches sender, subject and recipient, and also
-        the message body when include_body=true. Large searches may be partial. Returns UIDs
-        to use with read_mail. Narrow dates or try another folder if necessary."""
-        if since is None and until is None:
-            since = date.today() - timedelta(days=89)
-        if since and until and since > until:
-            raise ValueError("起始日期不能晚于结束日期。")
-        if until == date.max:
-            raise ValueError("结束日期超出支持范围。")
-        if not 1 <= limit <= 50 or not 1 <= scan_limit <= 500:
-            raise ValueError("limit 应为 1–50，scan_limit 应为 1–500。")
-        client_scan_limit = min(scan_limit, 50) if include_body and keyword.strip() else scan_limit
-        sender, subject, keyword = (value.strip().casefold() for value in (sender, subject, keyword))
-        criteria = []
-        if since:
-            criteria += ["SINCE", date_atom(since)]
-        if until:
-            criteria += ["BEFORE", date_atom(until + timedelta(days=1))]
-
-        with open_mailbox() as client:
-            select_readonly(client, folder)
-            data = imap_result(client.uid("SEARCH", None, *criteria))
-            all_uids = sorted((int(uid) for uid in (data[0] or b"").split()), reverse=True)
-            uids = all_uids[:client_scan_limit]
-            results = []
-            scanned = 0
-            partial_bodies = 0
-            for offset in range(0, len(uids), 20):
-                batch = uids[offset:offset + 20]
-                heads = fetch_items(client, batch, "(UID BODY.PEEK[HEADER.FIELDS (FROM TO SUBJECT DATE)])")
-                for uid in batch:
-                    if len(results) >= limit:
-                        break
-                    if uid not in heads:
-                        continue
-                    scanned += 1
-                    fields = metadata(parse_email(heads[uid][1]))
-                    if sender not in fields["from"].casefold() or subject not in fields["subject"].casefold():
-                        continue
-                    haystack = " ".join(fields[key] for key in ("from", "to", "subject")).casefold()
-                    if keyword and keyword not in haystack:
-                        if not include_body:
-                            continue
-                        body_item = fetch_items(
-                            client, [uid], f"(UID RFC822.SIZE BODY.PEEK[]<0.{MAX_SEARCH_READ}>)"
-                        ).get(uid)
-                        if body_item is None:
-                            continue
-                        size = re.search(rb"\bRFC822.SIZE (\d+)\b", body_item[0])
-                        if len(body_item[1]) >= MAX_SEARCH_READ or (
-                            size and int(size[1]) > len(body_item[1])
-                        ):
-                            partial_bodies += 1
-                        if keyword not in body_text(parse_email(body_item[1])).casefold():
-                            continue
-                    results.append({"uid": uid, **fields})
-                if len(results) >= limit:
-                    break
-        return {
-            "folder": folder,
-            "since": since.isoformat() if since else None,
-            "until": until.isoformat() if until else None,
-            "messages_in_date_range": len(all_uids),
-            "scanned": scanned,
-            "partial_search": scanned < len(all_uids) or partial_bodies > 0,
-            "partially_read_for_keyword": partial_bodies,
-            "messages": results,
-        }
-
-    @server.tool(annotations=readonly, structured_output=True)
-    def read_mail(uid: int, folder: str = "INBOX") -> dict[str, Any]:
-        """Read a specific email by UID and folder from search_mail. Returns header and
-        plain-text body only. Attachment contents and external resources are excluded."""
-        if not 1 <= uid <= 4_294_967_295:
-            raise ValueError("UID 无效，请使用 search_mail 返回的数字。")
-        with open_mailbox() as client:
-            select_readonly(client, folder)
-            item = fetch_items(client, [uid], f"(UID RFC822.SIZE BODY.PEEK[]<0.{MAX_READ}>)").get(uid)
-        if item is None:
-            raise ValueError("未找到这封邮件。请确认文件夹，或重新搜索获取 UID。")
-        info, raw = item
-        size = re.search(rb"\bRFC822.SIZE (\d+)\b", info)
-        message = parse_email(raw)
-        body = body_text(message)
-        return {
-            "folder": folder,
-            "uid": uid,
-            **metadata(message),
-            "body": body[:18000],
-            "body_may_be_truncated": len(body) > 18000 or len(raw) >= MAX_READ
-            or (size is not None and int(size[1]) > len(raw)),
-        }
+    from reader import register_reader as attach
+    attach(server)

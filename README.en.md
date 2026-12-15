@@ -8,13 +8,15 @@
 
 Connect NetEase 163 Mail to Codex. Find interview invites, course deadlines and client requests in one question. Review a draft before you send it.
 
-**[▸ Setup guide](https://terry71666.github.io/163-mail-codex/#en)**　 ·　 [↓ Windows](https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.2/mail163-windows.zip)　 ·　 [↓ Mac](https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.2/mail163-mac.zip)　 ·　 [Release notes & checksums](https://github.com/terry71666/163-mail-codex/releases/tag/v1.0.0-beta.2)
+**[▸ Setup guide](https://terry71666.github.io/163-mail-codex/#en)**　 ·　 [↓ Windows](https://github.com/terry71666/163-mail-codex/releases/download/v1.1.0-beta.1/mail163-windows.zip)　 ·　 [↓ Mac](https://github.com/terry71666/163-mail-codex/releases/download/v1.1.0-beta.1/mail163-mac.zip)　 ·　 [Release notes & checksums](https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1)
 
 > ZIP installers require local Codex and Python 3.11+ with Tk. Mac setup is awaiting hands-on verification. Both ZIPs include a bilingual offline guide.
 
 ![Illustration with sample emails · Find deadlines → Draft a reply → Review locally](demo-en.gif)
 
 *Illustration with sample emails · Find deadlines → Draft a reply → Review locally*
+
+**v1.1 beta**　Batch reading is now available in read-only mode. Encrypted local caching reduces repeated downloads. Rerun the new installer to upgrade.
 
 ## Three prompts to try
 
@@ -68,8 +70,8 @@ Quit Codex completely, reopen it and start a new local chat. Try the prompt belo
 
 | Mode | Available tools |
 | --- | --- |
-| Read-only · Default | List folders, search by date, sender, subject or keyword, and read without marking messages as read. |
-| Full · Optional | Also supports batch reads, stars, read flags, moves, saved drafts, replies, forwarding text, attachments and confirmed sending. |
+| Read-only · Default | List folders, search by date, sender, subject or keyword, and batch-read without marking messages as read. |
+| Full · Optional | Also supports stars, read flags, moves, saved drafts, replies, forwarding text, attachments and confirmed sending. |
 
 Read-only mode lets you compose text in chat. Saving a local draft, reading attachments and sending require full mode.
 
@@ -89,7 +91,9 @@ Check the domain, app password, IMAP/SMTP switch and connectivity to NetEase and
 
 ### What are the search and attachment limits?
 
-The default inbox search covers 90 days and scans the newest 150 messages. Body keyword searches scan up to 50 messages and the first 128 KiB of each. A single message returns up to 18,000 characters. Narrow dates, try another folder and verify important details against the original.
+The default inbox search covers 90 days. Each page scans 150 messages by default, up to 500. Specify a start date and folder for older mail. Follow the UID cursor for older pages. Read up to 20 messages together. The reader processes up to 1 MiB per message or selected text section and returns up to 18,000 characters per message. Search excludes attachment contents and text in images. Check the original for missing, partial or unreadable messages.
+
+Both modes reuse a read-only connection and check current message IDs before filling cache gaps. Larger messages prefer the text section with a bounded raw fallback. Headers and text are cached locally using AES-GCM. UIDs, timestamps and record sizes remain visible. Initial searches and reconnects take longer. Encrypted records are capped at about 64 MiB and expire on the next use after seven days. Quit Codex to remove %LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3 on Windows or ~/Library/Caches/Mail163Codex/reader-v1.sqlite3 on Mac. Set MAIL163_CACHE=0 in the server environment and restart to disable caching.
 
 Full mode reads attachments up to 256 KiB each and sends up to 1 MiB combined per message. SMTP acceptance does not guarantee delivery or a Sent copy. Check uncertain deliveries before retrying.
 
@@ -101,7 +105,7 @@ Back up drafts you need before deleting the dedicated directory. On Windows it i
 
 ### What has been tested?
 
-This beta adds bilingual guides and demos using the previous installer and mail service. Windows launcher, MCP connection and simulated mail tests passed. Hands-on Mac setup and live delivery remain unverified. Start in read-only mode.
+Windows testing covered live read-only searches and batch reads, caching and MCP startup. Sending was simulated. Mac GUI setup has not been verified on hardware. To upgrade, extract the new package, rerun the installer and restart Codex.
 
 ## Test and build
 

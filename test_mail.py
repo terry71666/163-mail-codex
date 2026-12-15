@@ -9,7 +9,7 @@ import netease_actions as a
 a.SMTP['example.org']=('smtp.example.org',465)
 tools=asyncio.run(a.server.list_tools())
 print('TOOL NAMES',len(tools),[x.name for x in tools])
-assert len(tools)==19
+assert len(tools)==20
 with tempfile.TemporaryDirectory() as tmp,patch.object(a,'ROOT',Path(tmp)),patch.object(a.mail,'load_binding',return_value={'address':'owner@example.org','login':'owner@example.org','code':'dummy'}),patch.object(a.smtplib,'SMTP_SSL') as smtp,patch.object(a,'fetch_original') as original,patch.object(a,'approve',return_value=False) as approve:
     test=EmailMessage()
     test['From']='sender@example.org'
@@ -56,7 +56,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 async def handshake():
-    for args, count in [([],3),(["--full"],19)]:
+    for args, count in [([],4),(["--full"],20)]:
         config = StdioServerParameters(command=sys.executable, args=["-I","-B",str(a.ROOT / "netease_actions.py"), *args])
         async with stdio_client(config) as streams:
             async with ClientSession(*streams) as client:
@@ -64,12 +64,12 @@ async def handshake():
                 names = {tool.name for tool in (await client.list_tools()).tools}
                 assert len(names)==count and ("send_draft" in names) == bool(args)
                 if not args:
-                    assert names=={"list_folders","search_mail","read_mail"}
+                    assert names=={"list_folders","search_mail","read_mail","batch_read_mail"}
     print("PASS Codex-compatible stdio handshake in both modes")
 
 async def reader():
     reader = a.make_reader()
-    with patch.object(a.mail,"load_binding"), patch.object(a.mail,"connect") as connector:
+    with patch.object(a.mail,"load_binding",return_value={"address":"owner@example.org","code":"fake"}), patch.object(a.mail,"connect") as connector:
         imap=connector.return_value.__enter__.return_value
         imap.select.return_value=("OK",[b"1"])
         imap.list.return_value=("OK",[])
@@ -114,3 +114,79 @@ with tempfile.TemporaryDirectory() as temp:
             assert mock.return_value.set_password.call_args.args[-1]=="old"
 print("PASS install paths, preserving settings, repeat setup, mode switch, conflict detection, rollback")
 
+# No user credentials, cache, or actual mailbox needed for these checks.
+import os
+import reader as engine
+from contextlib import closing
+
+def cache_tests():
+    with tempfile.TemporaryDirectory() as tmp, patch.object(engine, "cache_path", return_value=Path(tmp)/"cache.db") as path, patch.dict(os.environ, {"MAIL163_CACHE":"1"}):
+        binding = {"address":"one@example.org","code":"test-app-password"}
+        with closing(engine.TextCache(binding,"INBOX",1)) as cache:
+            cache.put({11:{"body":"unique-message-in-test"}})
+            assert cache.get([11])[11]["body"]=="unique-message-in-test"
+        raw = path.return_value.read_bytes()
+        assert all(t not in raw for t in (b"unique-message-in-test",b"test-app-password",b"one@example.org"))
+        for b, f, v in [(binding,"INBOX",2),(binding,"Sent",1),(dict(binding,address="two@example.org"),"INBOX",1)]:
+            with closing(engine.TextCache(b,f,v)) as cache:
+                assert not cache.get([11])
+        with closing(engine.TextCache(binding,"INBOX",1)) as cache:
+            cache.db.execute("UPDATE entries SET payload=zeroblob(80)")
+            assert not cache.get([11])
+            cache.put({11:{"body":"ok"}})
+        with patch.object(engine.time,"time",return_value=engine.time.time()+8*86400), closing(engine.TextCache(binding,"INBOX",1)) as cache:
+            assert not cache.get([11])
+        with patch.dict(os.environ,{"MAIL163_CACHE":"0"}), closing(engine.TextCache(binding,"INBOX",1)) as cache:
+            assert cache.db is None
+    print("PASS encrypted text cache, isolation, tampering, expiry and opt-out")
+
+async def incremental():
+    with tempfile.TemporaryDirectory() as tmp, patch.object(engine,"cache_path",return_value=Path(tmp)/"cache.db"), patch.dict(os.environ,{"MAIL163_CACHE":"1"}), patch.object(a.mail,"connect") as conn, patch.object(a.mail,"load_binding",return_value={"address":"one@example.org","code":"fake"}):
+        client=conn.return_value.__enter__.return_value
+        client.select.return_value=("OK",[b"3"])
+        client.response.return_value=("UIDVALIDITY",[b"52"])
+        keys=[1,2,3]
+        fetched=[]
+        lost=[True]
+        def uid(op,*args):
+            if op=="SEARCH":
+                if lost and lost.pop():
+                    raise engine.imaplib.IMAP4.abort("simulated disconnect")
+                return "OK",[" ".join(map(str,keys)).encode()]
+            assert op=="FETCH" and "BODY.PEEK" in args[-1]
+            items=[]
+            for n in map(int,args[0].split(",")):
+                if n not in keys:continue
+                msg=EmailMessage()
+                msg["Subject"]="Receipt "+str(n)
+                msg.set_content("课程通知 "+str(n))
+                raw=msg.as_bytes()
+                if "HEADER" not in args[-1]:
+                    fetched.append(n)
+                items.append((f"1 (UID {n} RFC822.SIZE {len(raw)})".encode(),raw))
+            return "OK",items
+        client.uid.side_effect=uid
+        svc=a.make_reader()
+        async def search(**more):
+            return (await svc.call_tool("search_mail",dict(keyword="课程",include_body=True,**more)))[1]
+        page=await search(limit=2)
+        assert page["next_before_uid"]==2 and page["partial_search"]
+        assert [x["uid"] for x in (await search(before_uid=2))["messages"]]==[1]
+        assert fetched==[3,2,1]
+        keys[:]=[2,3,4]
+        assert [x["uid"] for x in (await search())["messages"]]==[4,3,2]
+        assert fetched==[3,2,1,4] and conn.call_count==2
+        params=dict(uids=[1,4,2],uidvalidity=52)
+        r=(await svc.call_tool("batch_read_mail",params))[1]
+        assert r["missing_uids"]==[1] and [x["uid"] for x in r["messages"]]==[4,2]
+        assert len(fetched)==4
+        client.response.return_value=("UIDVALIDITY",[b"53"])
+        try: await svc.call_tool("batch_read_mail",params)
+        except Exception as e: assert "版本" in str(e)
+        else: raise AssertionError("ignored UIDVALIDITY")
+        assert all(x.kwargs["readonly"] for x in client.select.call_args_list)
+    print("PASS reconnect, incremental search, pagination, deleted mail and UIDVALIDITY")
+
+assert engine.choose_part(b'(("text" "plain" ("charset" "GBK") NIL NIL "base64" 20 3)("application" "pdf" NIL NIL NIL "base64" 9999999) "mixed")')==("1","plain","gbk","base64",20)
+cache_tests()
+asyncio.run(incremental())
