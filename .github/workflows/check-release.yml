@@ -1,55 +1,45 @@
-name: Desktop interface and dependency notices
+name: Add verified Windows interface previews
 on:
   push:
     branches: ['test/desktop-v2']
     paths: ['.github/workflows/check-release.yml']
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  preview:
-    runs-on: windows-latest
-    timeout-minutes: 8
-    env:
-      PYTHONUTF8: '1'
+  previews:
+    if: github.repository == 'terry71666/163-mail-codex' && github.ref == 'refs/heads/test/desktop-v2' && github.actor == 'terry71666'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
     steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Install the same dependencies used for the executable
-        run: python -m pip install --disable-pip-version-check -r requirements-build.txt
-      - name: Collect third-party licences
-        shell: python
+      - name: Attach the four empty setup previews from the completed rendering check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
         run: |
-          import sys
-          from pathlib import Path
-          from importlib.metadata import distributions
-          sections=['Mail163 desktop beta | Third-party software notices', 'The following upstream licences are supplied with the desktop release. They apply to the respective components.']
-          def add(label, path):
-              sections.append(label+'\n'+'='*60+'\n'+path.read_text('utf-8',errors='replace'))
-          home=Path(sys.base_prefix)
-          add('CPython '+sys.version.split()[0],home/'LICENSE.txt')
-          for file in (home/'tcl').glob('*/license.terms'):
-              add(file.parent.name,file)
-          for dist in sorted(distributions(),key=lambda d:d.name.lower()):
-              if dist.name.lower() in ('pip','wheel'): continue
-              for path in dist.files or ():
-                  if '.dist-info/' in str(path) and path.name.lower().startswith(('license','copying','notice')):
-                      add(dist.name+' '+dist.version+' / '+str(path),dist.locate_file(path))
-          Path('THIRD-PARTY-NOTICES.txt').write_text('\n\n'.join(sections)+'\n',encoding='utf8',newline='\n')
-      - uses: actions/upload-artifact@v4
-        with:
-          name: notices
-          path: THIRD-PARTY-NOTICES.txt
-          if-no-files-found: error
-          retention-days: 7
-      - name: Render blank setup and help screens in both languages
-        run: python -I -B smoke_desktop.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: setup-previews
-          path: render/*.png
-          if-no-files-found: error
-          retention-days: 7
+          set -euo pipefail
+          gh run download 49627032724 --name setup-previews --dir previews
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess
+          approved = {
+              "setup-zh.png": "5e67cb967f760d6b0b941f0b4ba006ee1b3cfc98a10bacfe6a43ad185438b81a",
+              "setup-en.png": "1ad253b3bbf9416c1c1fda56207fa09bbc8b7d2eb2d0d9d37f0bbb534ce78822",
+              "help-zh.png": "74a4897963a2bf7f6cda5d3049080907c71260cefa8bd7af8cea3c27db2b739a",
+              "help-en.png": "81462adbe45652efc62947ad33096544753f99de4eae0eb8c8a11a33922315d8",
+          }
+          additions = []
+          for name, digest in approved.items():
+              data = pathlib.Path("previews", name).read_bytes()
+              if hashlib.sha256(data).hexdigest() != digest.lower():
+                  raise SystemExit("Unexpected image content: " + name)
+              additions.append({"path": "previews/" + name, "contents": base64.b64encode(data).decode("ascii")})
+          variables = {"input": {
+              "branch": {"repositoryNameWithOwner": os.environ["GH_REPO"], "branchName": "test/desktop-v2"},
+              "message": {"headline": "Add blank bilingual Windows binding and app password screens"},
+              "expectedHeadOid": os.environ["GITHUB_SHA"], "fileChanges": {"additions": additions},
+          }}
+          query = "mutation($input: CreateCommitOnBranchInput!) {createCommitOnBranch(input:$input) {commit {oid}}}"
+          subprocess.run(["gh","api","graphql","--input","-"], input=json.dumps({"query":query,"variables":variables}), text=True, check=True)
+          PY
