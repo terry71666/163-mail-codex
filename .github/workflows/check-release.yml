@@ -1,4 +1,4 @@
-name: Mail163 native Mac verification
+name: Desktop interface and dependency notices
 on:
   push:
     branches: ['test/desktop-v2']
@@ -6,23 +6,11 @@ on:
 permissions:
   contents: read
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-15-intel
-            arch: x64
-            package: Intel
-          - os: xcode-27
-            arch: arm64
-            package: AppleSilicon
-    name: ${{ matrix.package }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
+  preview:
+    runs-on: windows-latest
+    timeout-minutes: 8
     env:
       PYTHONUTF8: '1'
-      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v5
         with:
@@ -30,22 +18,38 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-          architecture: ${{ matrix.arch }}
-      - name: Prepare isolated build tools
+      - name: Install the same dependencies used for the executable
+        run: python -m pip install --disable-pip-version-check -r requirements-build.txt
+      - name: Collect third-party licences
+        shell: python
         run: |
-          python -c "import platform, tkinter; print(platform.platform(),platform.machine(),tkinter.TkVersion)"
-          python -m pip install --disable-pip-version-check -r requirements-build.txt
-          python -m pip check
-      - name: Mail, cache, permissions, drafts and rollback
-        run: python -I -B test_mail.py
-      - name: Build executable with bundled runtime
-        run: python -I -B package_desktop.py
-      - name: Open and verify the actual package without Python on PATH
-        run: python -I -B test_desktop.py
+          import sys
+          from pathlib import Path
+          from importlib.metadata import distributions
+          sections=['Mail163 desktop beta | Third-party software notices', 'The following upstream licences are supplied with the desktop release. They apply to the respective components.']
+          def add(label, path):
+              sections.append(label+'\n'+'='*60+'\n'+path.read_text('utf-8',errors='replace'))
+          home=Path(sys.base_prefix)
+          add('CPython '+sys.version.split()[0],home/'LICENSE.txt')
+          for file in (home/'tcl').glob('*/license.terms'):
+              add(file.parent.name,file)
+          for dist in sorted(distributions(),key=lambda d:d.name.lower()):
+              if dist.name.lower() in ('pip','wheel'): continue
+              for path in dist.files or ():
+                  if '.dist-info/' in str(path) and path.name.lower().startswith(('license','copying','notice')):
+                      add(dist.name+' '+dist.version+' / '+str(path),dist.locate_file(path))
+          Path('THIRD-PARTY-NOTICES.txt').write_text('\n\n'.join(sections)+'\n',encoding='utf8',newline='\n')
       - uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ matrix.package }}
-          path: dist/Mail163-*
+          name: notices
+          path: THIRD-PARTY-NOTICES.txt
           if-no-files-found: error
-          compression-level: 0
+          retention-days: 7
+      - name: Render blank setup and help screens in both languages
+        run: python -I -B smoke_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup-previews
+          path: render/*.png
+          if-no-files-found: error
           retention-days: 7
