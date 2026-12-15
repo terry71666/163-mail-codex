@@ -1,13 +1,14 @@
-**把网易 163 邮箱接入本机 Codex，先查邮件、找截止时间，需要时再确认发信。** 这次提供 Windows x64 单文件版，内置运行环境。无需安装 Python，无需另外填写 OpenAI API 密钥。
+**在 Codex 里，像读 Gmail 一样直接读 163 邮箱。**
 
-[下载 Windows EXE · 24.4 MiB](https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe)　·　[图文指南](https://terry71666.github.io/163-mail-codex/)　·　[Windows 云测记录](https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317)
+用自然语言找邮件、看原文、起草回复。无需转发到 Gmail，也不用复制邮件正文。
 
-1. 登录支持本地 MCP 的 Codex，下载并双击 `Mail163-Windows-x64.exe`。
-2. 在本机窗口填写完整的 `@163.com` 地址和网易客户端授权码。点「如何获取？」查看步骤。请勿填写邮箱登录密码，或在聊天里粘贴授权码。
-3. 默认「只读」。选择「读写与发信」后可整理邮件和发送回复。点击「验证并连接」，验证时不会发信。
-4. 完全退出并重启 Codex，新建本地对话，试试「请用 mail163 列出我的邮箱文件夹，只显示名称」。
+[下载 Windows 版 · 24.4 MiB](https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe) · [图文教程](https://terry71666.github.io/163-mail-codex/) · [Windows 测试记录](https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317)
 
-发信前会弹窗核对内容，标记和移动会直接生效。授权码存入 Windows 凭据管理器。查询结果会进入 Codex，读写模式的草稿和附件明文保存在本机。
+1. 登录支持本地 MCP 的 Codex，下载并双击 Windows x64 版。无需安装 Python 或另填 API 密钥。
+2. 在本机填写完整的 `@163.com` 邮箱和客户端授权码，点「验证并连接」。点「如何获取？」查看授权码指引。请勿填写登录密码或把授权码发到聊天里。
+3. 重启 Codex，新建本地对话，试试「帮我找一下 163 邮箱里那封面试邀请，把原文给我看看」。
+
+默认只读。选「读写与发信」后，每封邮件发送前都由你确认。标记和移动会直接生效。授权码保存在 Windows 凭据管理器中，查询结果会进入 Codex 对话。读写模式的草稿和附件在本机明文保存。
 
 本版暂无 Windows 发布者签名，首次打开可能遇到安全提示。请先核对来源和 SHA-256，保留系统安全保护。云端使用模拟邮件验证了绑定窗口、凭据库、取消发送及两种权限下的工具连接，未登录真实邮箱或投递邮件。
 
@@ -15,9 +16,11 @@
 
 ---
 
-**Connect NetEase 163 Mail to Codex on Windows x64.** Download the EXE, open it and select English. No separate Python installation or OpenAI API key required. [English guide](https://terry71666.github.io/163-mail-codex/#en)
+**Read 163 Mail in Codex just like Gmail.** Find messages, read the original and draft replies in one chat. [English guide](https://terry71666.github.io/163-mail-codex/#en)
 
-Enter your address and the NetEase app password in the local window. Start with Read only, or opt into Manage & send. Verify, restart Codex and open a local chat. Each send requires a local review. Flags and moves take effect directly.
+Open the Windows x64 EXE, select English and connect with your 163 address and NetEase app password. Restart Codex and open a local chat. No separate Python installation or API key required.
+
+Start in read-only mode. Manage & send requires confirmation for each send. Flags and moves take effect immediately.
 
 Windows Credential Manager stores the app password. Results enter Codex chats. Drafts and attachments in full mode are stored locally in plain text. The EXE is unsigned. Verify the source and hash, and keep system protections on. Cloud checks used synthetic mail without live delivery.
 

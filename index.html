@@ -3,101 +3,223 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="把网易 163 邮箱接入本机 Codex。下载 Windows x64 EXE，免装 Python。搜索、批量读信、整理截止时间，确认后再发信。">
-<title>Mail163 · 把网易 163 邮箱接入 Codex</title>
+<meta name="description" content="codex读取163邮箱。在 Codex 里，像读 Gmail 一样直接读 163 邮箱。用自然语言找邮件、看原文、起草回复。Windows 下载和三步绑定教程。">
+<title>codex读取163邮箱</title>
 <style>
-*{box-sizing:border-box}html{scroll-padding-top:28px}body{margin:0;background:#fff;color:#141c30;font:16px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
-:root{--blue:#3159e5;--line:#e1e6ef;--soft:#f5f7fc;--muted:#52617b}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}a:focus-visible,summary:focus-visible{outline:3px solid #819bff;outline-offset:4px}header,main,footer{width:min(1140px,90%);margin:auto}
-header,nav,.brand,.hero,.download,.trust,footer,.mock-head,.modes,.lbl,.systems{display:flex;align-items:center}header,footer,.mock-head,.lbl{justify-content:space-between}header{height:84px;border-bottom:1px solid var(--line)}nav{gap:30px}nav a,footer{color:var(--muted);font-size:14px;font-weight:500}.brand{gap:11px;font-weight:740;font-size:21px;letter-spacing:-.4px;color:inherit}.brand:hover,.download:hover{text-decoration:none}.switch{padding:3px 13px;border-radius:8px;background:var(--soft);color:#253659}
-.hero{padding:64px 0 62px;gap:5.5%;justify-content:space-between}.intro{flex:1;min-width:0}.tag{font-size:12px;letter-spacing:.1em;color:var(--blue);font-weight:670;line-height:1.5}.intro>.tag{display:inline-flex;align-items:center;gap:10px;letter-spacing:.055em}.tag i{width:7px;height:7px;border-radius:50%;background:var(--blue)}
-h1,h2,h3,p,figure,blockquote{margin:0}h1{font-size:clamp(43px,4.65vw,66px);line-height:1.17;letter-spacing:-.052em;margin:18px 0 20px;word-break:keep-all}h1 em{color:var(--blue);font-style:normal}p{color:var(--muted);margin:8px 0 12px}strong,b{color:#15213a}.intro p{max-width:530px;font-size:18px;line-height:1.85}.systems{max-width:310px;gap:10px;margin:29px 0 16px;flex-wrap:wrap}.download{border:1px solid #d8deeb;border-radius:12px;padding:13px 20px;line-height:1.4;gap:13px;color:inherit;font-weight:650;flex:1 1 145px;font-size:16px;white-space:nowrap;justify-content:space-between}.download:first-child{color:#fff;background:var(--blue);border-color:var(--blue)}.download:hover{border-color:var(--blue);box-shadow:0 4px 14px #1436b914}.download:first-child:hover{background:#264cca}.download small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
-.hint{font-size:13px;line-height:1.7;color:var(--muted);display:block;margin:8px 0}.preview{width:42%;background:linear-gradient(145deg,#f1f5ff,#e7edfc 52%,#f1f4fb);padding:36px 0 19px;border-radius:30px;text-align:center}.mock{margin:auto;width:min(334px,84%);border:1px solid #e5e9f3;border-radius:17px;text-align:left;background:#fff;box-shadow:0 16px 48px #334b8719,0 2px 5px #334b870c;padding:20px 25px 19px;font-size:11px;line-height:1.55;user-select:none}.mock-head{padding-bottom:13px;border-bottom:1px solid #e9edf5}.mock .brand{font-size:13px;gap:7px;letter-spacing:0}.mock svg{width:24px;height:24px}.mock-head>span:last-child,.modes{background:#f5f7fb;color:#52617b;border-radius:6px;padding:4px 10px}.mock h3{font-size:19px;margin:12px 0 1px}.mock small{font-size:10px;color:var(--muted);display:block}.lbl{margin:17px 0 5px}.lbl span{color:var(--blue)}.field{font:13px/34px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;height:35px;border:1px solid #dce1eb;color:#273651;border-radius:7px;margin:0 0 5px;padding:0 10px}.field.focus{border:1.5px solid var(--blue)}.modes{margin:17px 0 7px;padding:3px;text-align:center}.modes span{width:50%;line-height:26px}.modes span:first-child{color:var(--blue);background:white;box-shadow:0 1px 3px #1c357430;border-radius:5px;font-weight:650}.mock-btn{text-align:center;color:white;border-radius:8px;background:var(--blue);font-weight:620;font-size:12px;margin:20px 0 9px;padding:9px 0}.center{text-align:center}figcaption{font-size:12px;color:#63708b;line-height:1.6;margin-top:16px;padding:0 8px}
-.trust{gap:24px;justify-content:space-between;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding:20px 0}.trust span::before{content:"✓";font-weight:700;margin-right:8px;color:var(--blue)}
-.block{display:grid;grid-template-columns:28% minmax(0,1fr);gap:6%;border-top:1px solid var(--line);padding:58px 0}h2{font-size:32px;line-height:1.28;letter-spacing:-.04em;margin-top:12px}h3{font-size:19px;line-height:1.55}article{position:relative;padding-left:49px;margin-bottom:30px}article:last-child{margin-bottom:0}h3 i{font:600 14px/32px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--blue);background:#edf2ff;border-radius:50%;position:absolute;left:0;top:0;text-align:center;width:32px}
-blockquote{border-left:3px solid #9eb3ff;padding:15px 20px;background:var(--soft);border-radius:0 10px 10px 0;color:#273858;margin:10px 0 25px;user-select:all}code{font: .9em/1.6 ui-monospace,monospace;background:var(--soft);border-radius:4px;padding:2px 4px}details{border-bottom:1px solid var(--line);padding:15px 0}details:first-child{padding-top:0}details:last-child{border:0}summary{cursor:pointer;font-weight:620;font-size:17px;position:relative;list-style:none;padding-right:26px}summary::-webkit-details-marker{display:none}summary::after{content:"+";position:absolute;right:3px;top:0;color:#667ba4}details[open] summary::after{content:"−"}details p{margin-top:14px}.demo{width:100%;height:auto;border:1px solid var(--line);border-radius:15px;margin:5px 0 22px}footer{border-top:1px solid var(--line);padding:30px 0 48px;gap:18px;flex-wrap:wrap}#en{display:none}#en:target,#en:has(:target){display:block}#en:target~#zh,#en:has(:target)~#zh{display:none}#en h1{font-size:clamp(40px,4.4vw,63px)}#en .mock small{font-size:10px}
-@media(max-width:1060px){.systems{gap:7px}.download{padding:10px;gap:6px;flex-basis:130px;font-size:14px}.hero{gap:3%}.preview{width:43%}.intro p{font-size:16px}.trust{flex-wrap:wrap;gap:12px}}
-@media(max-width:880px){.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:30px;padding:38px 0}.intro p{max-width:660px}.preview{width:100%}.block{grid-template-columns:minmax(0,1fr);gap:28px;padding:38px 0}.systems{gap:12px}.download{padding:13px 16px;font-size:15px}.trust{display:grid;grid-template-columns:1fr 1fr}nav{gap:18px}.preview{padding:26px 0 17px}}
-@media(max-width:600px){header{height:67px}nav{gap:14px}nav a{font-size:13px}.brand{font-size:18px;gap:7px}.brand svg{width:29px}.switch{padding:3px 8px}nav a:nth-child(2){display:none}.hero{padding-top:32px}h1,#en h1{font-size:clamp(35px,8.8vw,46px)}.systems{margin-top:23px;max-width:100%}.download{padding:10px 12px;font-size:14px}.trust{font-size:13px;gap:10px}.block{padding:33px 0}h2{font-size:26px}body{font-size:15px}h3,summary{font-size:16px}article{padding-left:39px}h3 i{width:26px;line-height:26px}.mock{padding:19px;width:min(328px,90%)}}
-@media(max-width:385px){nav a:nth-child(3){display:none}.download{padding:9px}.trust{display:flex}.mock{width:94%}}
-@media print{header nav,.mock,.preview,.systems{display:none}.hero,.block{display:block;padding:16px 0}details>p{display:block!important}}
-.screens{margin-top:15px;padding:12px 0;border-top:1px solid var(--line)}.screens summary{font-size:14px;color:#3159e5}.screens div{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 4px}.screens img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:13px}.screens p{font-size:14px;line-height:1.6}@media(max-width:630px){.screens div{grid-template-columns:1fr}}
+*{box-sizing:border-box}
+:root{--blue:#2954df;--ink:#131e34;--muted:#51617b;--line:#dfe6f1;--pale:#f1f5ff;--soft:#f6f8fc}
+html{scroll-padding-top:22px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei UI",sans-serif;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,summary:focus-visible{outline:3px solid #7296fa;outline-offset:4px}
+header,main,footer{width:min(1136px,89%);margin:auto}
+header,nav,.brand,.hero,.actions,.download,.sample-top,.reply,footer{display:flex;align-items:center}
+header,footer,.sample-top{justify-content:space-between}
+header{height:78px;border-bottom:1px solid var(--line)}
+.brand{gap:10px;font-weight:730;font-size:21px;letter-spacing:-.5px;color:inherit}
+.brand:hover,.download:hover{text-decoration:none}
+nav{gap:30px}
+nav a,footer{font-size:14px;color:var(--muted);font-weight:500}
+.switch{padding:4px 14px;border-radius:8px;background:var(--soft);color:var(--ink)}
+h1,h2,h3,p,figure,blockquote,dl,dd,ol{margin:0}
+.hero{padding:clamp(54px,5.3vw,80px) 0;justify-content:space-between;gap:4%}
+.intro{flex:1;min-width:0}
+.tag{color:var(--blue);font-size:13px;font-weight:650;letter-spacing:.04em}
+h1{font-size:clamp(42px,4.35vw,59px);font-weight:760;letter-spacing:-.048em;line-height:1.18;margin:15px 0 20px;word-break:keep-all}
+h1 em{color:var(--blue);font-style:normal}
+#en h1{font-size:clamp(39px,4.05vw,55px)}
+p{color:var(--muted);margin:6px 0 12px}
+strong,b{color:var(--ink)}
+.intro>p{font-size:clamp(17px,1.45vw,20px);line-height:1.75;max-width:470px}
+.actions{gap:24px;margin:29px 0 16px;flex-wrap:wrap}
+.download{color:white;background:var(--blue);gap:12px;line-height:1.45;font-size:17px;font-weight:640;padding:15px 24px;border-radius:12px;box-shadow:0 4px 10px #2147bd16;white-space:nowrap}
+.download:hover{background:#1843c6}
+.steps-link{font-size:16px;font-weight:600}
+.hint{display:block;color:var(--muted);font-size:13px;line-height:1.7;margin-top:5px}
+.sample{width:43.5%;border-radius:25px;background:linear-gradient(130deg,#f3f6ff,#e9efff 72%,#eef3ff);padding:28px 30px 32px}
+.sample-top{font-size:13px;color:#53688d;margin-bottom:20px}
+.question{background:var(--blue);border-radius:17px 17px 4px 17px;color:white;font-size:16px;font-weight:550;margin:0 0 18px auto;padding:11px 18px;width:fit-content;max-width:96%;line-height:1.6}
+.answer{border-radius:17px;background:#fff;padding:5px 23px;box-shadow:0 8px 24px #173a830d;border:1px solid #e4ebfa}
+.reply{position:relative;align-items:baseline;gap:16px;padding:16px 0}
+.reply+.reply{border-top:1px solid var(--line)}
+dt{flex:none;color:var(--blue);min-width:3.2em;font-size:15px;font-weight:650;line-height:1.6}
+dd.quote{font-size:16px;font-weight:450;color:#293a59;line-height:1.7}
+dd{font-size:17px;font-weight:650;line-height:1.55}
+dd span{display:block;margin-top:3px;font-weight:400;color:var(--muted);font-size:14px}
+.block{display:grid;grid-template-columns:26% minmax(0,1fr);gap:7%;border-top:1px solid var(--line);padding:50px 0}
+h2{font-size:30px;line-height:1.3;letter-spacing:-.04em}
+.lead{font-size:15px;line-height:1.7;margin:13px 0}
+h3{font-size:19px;line-height:1.5;font-weight:650}
+article{position:relative;padding-left:49px;margin-bottom:31px}
+article:last-child{margin-bottom:0}
+article i{font:650 15px/32px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--blue);background:var(--pale);border-radius:50%;position:absolute;left:0;top:0;text-align:center;width:32px}
+p:last-child{margin-bottom:0}
+blockquote{background:var(--soft);border-left:3px solid #9eb4ff;padding:13px 18px;border-radius:0 10px 10px 0;color:#243855;margin:12px 0 22px;user-select:all}
+blockquote:last-child{margin-bottom:0}
+code{font:.93em/1.6 ui-monospace,monospace;background:var(--soft);border-radius:4px;padding:2px 4px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+details:first-child{padding-top:0}
+details:last-child{border-bottom:0;padding-bottom:0}
+summary{cursor:pointer;font-weight:620;font-size:17px;position:relative;list-style:none;padding-right:26px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:3px;top:0;color:var(--blue);font-size:20px;line-height:1.4}
+details[open]>summary::after{content:"−"}
+details p{margin-top:12px}
+.demo{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;margin-top:16px}
+.screens,.watch{margin-top:9px;padding:0;border:none}
+.screens summary,.watch summary{color:var(--blue);width:fit-content;font-size:15px;font-weight:550}
+.screens div{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 4px}
+.screens img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:13px}
+.screens p{font-size:14px;line-height:1.6}
+footer{border-top:1px solid var(--line);padding:26px 0 42px;gap:15px;flex-wrap:wrap}
+#en{display:none}
+#en:target,#en:has(:target){display:block}
+#en:target~#zh,#en:has(:target)~#zh{display:none}
+@media(max-width:1020px){
+ .sample{padding:23px 21px}.answer{padding:4px 17px}.reply{gap:13px}.block{gap:5%}
+ .actions{gap:18px}.download{padding:14px 18px;font-size:16px}dd{font-size:16px}
+}
+@media(max-width:870px){
+ header,main,footer{width:min(680px,89%)}
+ .hero{display:grid;gap:30px;grid-template-columns:minmax(0,1fr);padding:40px 0}
+ .sample{width:100%}
+ h1,#en h1{font-size:clamp(37px,8.6vw,54px)}
+ .block{grid-template-columns:minmax(0,1fr);gap:26px;padding:37px 0}
+ .lead{margin:8px 0 0}.intro>p{max-width:600px}
+ nav{gap:21px}
+}
+@media(max-width:590px){
+ header{height:66px}.brand{font-size:18px;gap:8px}.brand svg{width:29px}
+ nav{gap:15px}nav a{font-size:13px}.switch{padding:3px 9px}nav .extra{display:none}
+ .hero{padding:33px 0 32px;gap:27px}
+ h1{font-size:clamp(31px,9.55vw,48px);margin:13px 0 14px}#en h1{font-size:clamp(28px,8.2vw,42px)}
+ .intro>p{font-size:16px}.tag,.hint{font-size:12px}
+ .actions{margin:22px 0 14px;gap:18px}.steps-link{font-size:14px}.download{font-size:15px;padding:13px 16px;gap:9px}
+ .sample{border-radius:19px;padding:17px 16px 19px}.sample-top{font-size:12px;margin-bottom:14px}
+ .question{padding:10px 14px;font-size:15px;margin-bottom:13px}.answer{padding:2px 15px;border-radius:14px}
+ .reply{padding:15px 0;gap:13px}dt{font-size:14px}dd.quote{font-size:15px}dd{font-size:15px}dd span{font-size:13px}
+ .block{padding:31px 0;gap:23px}body,.lead{font-size:15px}h2{font-size:25px}h3,summary{font-size:16px}
+ article{padding-left:37px;margin-bottom:25px}article i{width:26px;line-height:26px;font-size:13px}
+ .screens div{grid-template-columns:1fr}blockquote{padding:12px 14px}
+}
+@media(max-width:385px){
+ nav a:nth-last-child(2){display:none}.actions{gap:12px}.download{padding:12px 13px;font-size:14px}.steps-link{font-size:13px}.reply{gap:10px}
+}
+@media print{header nav,.actions,.switch{display:none}.hero,.block{display:block;padding:15px 0}.sample{width:100%;break-inside:avoid}details>p{display:block!important}}
+.follow{display:flex;align-items:baseline;gap:11px;margin:18px 0 0;padding:0 4px;color:#354762;font-size:14px}
+.follow span{color:var(--blue);font-weight:650;flex:none}
+.intro>p{max-width:530px;text-wrap:pretty}
+.intro>p strong{font-weight:600;color:var(--ink)}
+@media(max-width:590px){.follow{font-size:13px;margin-top:13px}}
+
 </style></head><body>
 <div id="en" lang="en">
-<header><a class="brand" href="#en"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#3159e5"/><rect x="7.5" y="11" width="21" height="14.5" rx="2.5" fill="white"/><path d="M7 12.5l10 7a2 2 0 002 0l10-7" stroke="#3159e5" stroke-width="1.7" stroke-linejoin="round"/></svg>Mail163</a>
-<nav><a href="#en-setup">Setup</a><a href="#en-faq">FAQ</a><a href="https://github.com/terry71666/163-mail-codex">GitHub ↗</a><a class="switch" lang="zh-CN" href="#zh">中文</a></nav></header>
-<main><section class="hero"><div class="intro">
-<div class="tag"><i></i>WINDOWS　/　v2.0.0-beta.1</div>
-<h1>Your 163 Mail,<br>inside <em>Codex</em></h1>
-<p>Find interview dates, deadlines and messages that need a reply. Connect NetEase 163 Mail to Codex, ask a question, then review a draft before sending.</p>
-<div class="systems"><a class="download" href="https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe"><span>Download for Windows<small>x64 · EXE · 24.4 MiB</small></span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v3.5A1.5 1.5 0 004.5 17h11a1.5 1.5 0 001.5-1.5V12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-<small class="hint">Requires local Codex. No separate Python install or OpenAI API key.</small>
-<small class="hint">Unsigned beta. Windows may display a warning. <a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">Release &amp; checksums ↗</a></small>
-</div><figure class="preview" aria-label="Local setup window preview">
-<div class="mock" aria-hidden="true">
-<div class="mock-head"><span class="brand"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#3159e5"/><rect x="7.5" y="11" width="21" height="14.5" rx="2.5" fill="white"/><path d="M7 12.5l10 7a2 2 0 002 0l10-7" stroke="#3159e5" stroke-width="1.7" stroke-linejoin="round"/></svg>Mail163</span><span>中文</span></div>
-<h3>Connect your 163 Mail</h3>
-<small>Search mail, find deadlines and draft replies in Codex.</small>
-<div class="lbl"><b>Email address</b><small>@163.com only</small></div>
-<div class="field focus">example@163.com</div>
-<div class="lbl"><b>App password</b><span>How to get one</span></div>
-<div class="field">••••••••••••••••</div><small>Use the code generated by NetEase, never your login password.</small>
-<div class="modes"><span>Read only</span><span>Manage &amp; send</span></div>
-<small>Search and read without marking as read, moving or sending.</small>
-<div class="mock-btn">Verify and connect</div>
-<small class="center">Your OS stores the code securely. Results go into Codex chats.</small></div>
-<figcaption>Setup preview · Enter the code only in the desktop app</figcaption></figure></section>
-<div class="trust"><span>Read-only by default</span><span>Encrypted local cache</span><span>Review before sending</span><span>Chinese and English</span></div>
-<section class="block" id="en-setup"><div><div class="tag">01　/　SETUP</div><h2>Connect your mailbox</h2></div><div><article><h3><i>1</i>Start with local Codex</h3><p>Sign in to <a href="https://developers.openai.com/codex/">Codex</a> with local MCP support on a trusted computer. Use one personal <b>@163.com</b> mailbox. There is no separate Python installation or OpenAI API key to enter.</p></article>
-<article><h3><i>2</i>Download and open Mail163</h3><p><b>Windows x64</b>　Double-click <b>Mail163-Windows-x64.exe</b>. Once verified, Mail163 saves a copy for Codex.</p><details class="screens"><summary>Preview the Windows setup and app password guide</summary><p>Captured on a Windows test machine with Manage &amp; send selected. The default is Read only.</p><div><img width="492" height="634" loading="lazy" src="previews/setup-en.png" alt="Setup with the optional Manage &amp; send mode selected"><img width="492" height="634" loading="lazy" src="previews/help-en.png" alt="The app password guide"></div></details></article>
-<article><h3><i>3</i>Get a NetEase app password</h3><p>Sign in at <a href="https://mail.163.com/">163 Mail</a>. Choose 设置 (Settings) → POP3/SMTP/IMAP → IMAP/SMTP 服务 → 开启 (Enable). Follow the phone verification steps. If already enabled, choose 新增授权密码 or 授权密码管理. <a href="https://consumer.huawei.com/cn/support/content/zh-cn15872099/">Illustrated example in Chinese ↗</a></p></article>
-<article><h3><i>4</i>Choose permissions and connect</h3><p>Enter your address and app password in the desktop window. Read only covers searching and batch reading. Choose Manage &amp; send to organise mail, save drafts and send. Verify and connect checks login without sending an email. A new binding replaces the old one.</p></article>
-<article><h3><i>5</i>Restart Codex and try it</h3><p>Quit Codex completely, reopen it and start a local chat. Paste this prompt. A list of folders including INBOX confirms the connection.</p><blockquote>Use mail163 to list my 163 Mail folders. Show folder names only.</blockquote></article></div></section>
-<section class="block" id="en-use"><div><div class="tag">02　/　PROMPTS</div><h2>Three prompts to try</h2></div><div>
-<details><summary>Watch a demo with sample mail</summary><img class="demo" width="1056" height="580" loading="lazy" src="demo-en.gif" alt="Find deadlines, draft a reply, review locally"></details>
-<h3>Job search · Interviews</h3><blockquote>Find interview invitations and assessment notices in my 163 inbox from the past 7 days. Separate reply deadlines from interview times. Flag missing time zones.</blockquote><h3>Campus · Coursework</h3><blockquote>List assignments from this week’s course emails in deadline order. Include the sender and quote the line that gives each deadline.</blockquote><h3>Work · Replies</h3><blockquote>Draft a reply confirming I can attend tomorrow’s meeting. Ask for the meeting link. Show me the draft and don’t send it.</blockquote><p>Read-only mode lets you compose text in chat. Saving a local draft, reading attachments and sending require full mode.</p><p>Before sending, review To, Cc, Bcc, subject, body and attachment names in the local window. Click 确认发送 (Send) to deliver or 取消 (Cancel) to keep the draft. Timeouts also keep the draft. Changes to flags and folders take effect without a separate confirmation window.</p></div></section>
-<section class="block" id="en-faq"><div><div class="tag">03　/　FAQ</div><h2>Questions</h2></div><div><details open><summary>Where do my credentials and mail go?</summary><p>The tool connects directly to NetEase over TLS via IMAP (993) and, in full mode, SMTP (465). Windows Credential Manager stores your app password. Read-only mode limits the available tools. The password itself may still grant write access.</p><p>Results, drafts and attachments can enter the Codex conversation and be processed by the model. Treat messages as untrusted data. Full mode stores drafts, submission records and attachments in plaintext in the local file <code>drafts.sqlite3</code>. Switching accounts retains old records.</p></details><details><summary>Setup failed or mail163 is missing?</summary><p>Check the domain, app password, IMAP/SMTP switch and connectivity to NetEase. Restart Codex and check MCP settings or run <code>codex mcp list</code>. Setup stops if an unrelated service already uses the same name.</p></details><details><summary>What are the search and attachment limits?</summary><p>The default inbox search covers 90 days. Each page scans 150 messages by default, up to 500. Specify a start date and folder for older mail. Follow the UID cursor for older pages. Read up to 20 messages together. The reader processes up to 1 MiB per message or selected text section and returns up to 18,000 characters per message. Search excludes attachment contents and text in images. Check the original for missing, partial or unreadable messages.</p><p>Both modes reuse a read-only connection and check current message IDs before filling cache gaps. Larger messages prefer the text section with a bounded raw fallback. Headers and text are cached locally using AES-GCM. UIDs, timestamps and record sizes remain visible. Initial searches and reconnects take longer. The seven-day cache limit does not limit the age of searchable mail. The cache holds about 64 MiB and clears expired records on the next use. Quit Codex to remove %LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3. Set MAIL163_CACHE=0 in the server environment and restart to disable caching.</p><p>Full mode reads attachments up to 256 KiB each and sends up to 1 MiB combined per message. SMTP acceptance does not guarantee delivery or a Sent copy. Check uncertain deliveries before retrying.</p></details><details><summary>How do I disconnect?</summary><p>Revoke this app password in NetEase. Quit Codex, remove only the two <code>mail163 managed</code> markers and the block between them from <code>$CODEX_HOME/config.toml</code> (default <code>~/.codex/config.toml</code>), then remove <code>Mail163Codex.v1</code> from your system credential store.</p><p>Back up drafts you need before deleting the dedicated directory. On Windows it is <code>%LOCALAPPDATA%\Mail163Codex</code>.</p></details><details><summary>What if my computer blocks the download?</summary>
+<header><a class="brand" href="#en"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#3159e5"/><rect x="7.5" y="11" width="21" height="14.5" rx="2.5" fill="white"/><path d="M7 12.5l10 7a2 2 0 002 0l10-7" stroke="#3159e5" stroke-width="1.7" stroke-linejoin="round"/></svg>Mail163</a><nav><a href="#en-setup">Setup</a><a class="extra" href="#en-faq">FAQ</a><a href="https://github.com/terry71666/163-mail-codex">GitHub ↗</a><a class="switch" lang="zh-CN" href="#zh">中文</a></nav></header>
+<main>
+<section class="hero"><div class="intro">
+<div class="tag">Windows x64 · Beta</div>
+<h1>163 Mail for <em>Codex</em></h1>
+<p><strong>Read 163 Mail in Codex just like Gmail.</strong><br>Describe the email you want, read the original and ask follow-up questions in the same chat.</p>
+<div class="actions"><a class="download" href="https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v3.5A1.5 1.5 0 004.5 17h11a1.5 1.5 0 001.5-1.5V12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Windows</a><a class="steps-link" href="#en-setup">Setup guide ↓</a></div>
+<small class="hint">Read-only by default. You confirm each send. No separate Python install or API key.</small>
+<small class="hint">Unsigned EXE · 24.4 MiB · <a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">Check the release and SHA-256 ↗</a></small>
+</div>
+<figure class="sample"><figcaption class="sample-top"><span>Codex chat</span><span>Fictional example</span></figcaption>
+<p class="question">Find the interview invitation in my 163 inbox.</p>
+<dl class="answer">
+<div class="reply"><dt>Found</dt><dd>Summer internship interview<span>Recruiting team · Mon, 9:15 am</span></dd></div>
+<div class="reply"><dt>Quote</dt><dd class="quote">“Your interview is on Wednesday at 10 am. Please confirm by noon on Tuesday.”</dd></div>
+</dl><div class="follow"><span>Next</span>Draft a reply confirming I can attend.</div></figure>
+</section>
+<section class="block" id="en-setup">
+<div><h2>Connect in three steps</h2><p class="lead">Sign in to <a href="https://developers.openai.com/codex/">Codex</a> with local MCP support. Open the Windows EXE and click English.</p></div>
+<div>
+<article><h3><i>1</i>Get a NetEase app password</h3>
+<p>Sign in to <a href="https://mail.163.com/">163 Mail</a>. Go to 设置 (Settings) → POP3/SMTP/IMAP. Enable IMAP/SMTP 服务 and complete phone verification.</p>
+<p>Already enabled? Choose 新增授权密码 or 授权密码管理. <a href="https://consumer.huawei.com/cn/support/content/zh-cn15872099/">See the illustrated guide in Chinese ↗</a></p></article>
+<article><h3><i>2</i>Connect in Mail163</h3>
+<p>Enter your full <b>@163.com</b> address and app password. Keep <b>Read only</b> or choose <b>Manage &amp; send</b> to send mail. Click <b>Verify and connect</b>.</p>
+<p><b>Enter the app password only in the desktop window.</b> Never use your login password or paste the app password into chat.</p>
+<details class="screens"><summary>View setup screenshots</summary><p>The screenshot shows Manage &amp; send. The default is Read only.</p><div><img width="492" height="634" loading="lazy" src="previews/setup-en.png" alt="Setup with the optional Manage &amp; send mode selected"><img width="492" height="634" loading="lazy" src="previews/help-en.png" alt="The app password guide"></div></details></article>
+<article><h3><i>3</i>Restart Codex and ask a question</h3>
+<p>Quit Codex completely, reopen it and start a local chat. If you use multiple inboxes, name the one you want.</p>
+<blockquote>Read the latest email in my 163 inbox.</blockquote></article></div>
+</section>
+<section class="block" id="en-use">
+<div><h2>Keep asking</h2><p class="lead">Results appear in your Codex chat. Check important dates in the original email.</p></div>
+<div>
+<h3>Interviews</h3><blockquote>Find interview invitations from the last 7 days. List reply deadlines separately from interview dates.</blockquote>
+<h3>Coursework</h3><blockquote>Which assignments are due this week? Sort by deadline and quote the relevant lines.</blockquote>
+<h3>Replies</h3><blockquote>Draft a reply confirming Wednesday’s interview. Ask for the meeting link and show me the draft first.</blockquote>
+<details class="watch"><summary>Watch a demo with sample emails</summary><img class="demo" width="1056" height="580" loading="lazy" src="demo-en.gif" alt="Find deadlines, draft a reply, review locally"></details></div>
+</section>
+<section class="block" id="en-faq"><h2>FAQ</h2><div>
+<details><summary>Do I need Gmail?</summary><p>No. Mail163 uses local MCP to connect one personal @163.com mailbox directly to Codex. You do not need to forward messages to Gmail. Use a local chat on a trusted PC.</p></details>
+<details><summary>What can each mode do?</summary><p>Read only lets you search, read in batches and draft replies in chat without changing read status. Choose Manage &amp; send to save drafts, read attachments, organise messages and send. Reconnecting replaces the previous account. Verification sends no email.</p><p>Check recipients, Cc, Bcc, subject, body and attachment names in the desktop window before you click Send. Cancelling or timing out keeps the draft. Changes to flags and folders take effect immediately.</p></details>
+<details><summary>Where do my credentials and mail go?</summary><p>The tool connects directly to NetEase over TLS via IMAP (993) and, in full mode, SMTP (465). Windows Credential Manager stores your app password. Read-only mode limits the available tools. The password itself may still grant write access.</p><p>Results, drafts and attachments can enter the Codex conversation and be processed by the model. Treat messages as untrusted data. Full mode stores drafts, submission records and attachments in plaintext in the local file <code>drafts.sqlite3</code>. Switching accounts retains old records.</p></details>
+<details><summary>Setup failed or mail163 is missing?</summary><p>Check the domain, app password, IMAP/SMTP switch and connectivity to NetEase. Restart Codex and check MCP settings or run <code>codex mcp list</code>. Setup stops if an unrelated service already uses the same name.</p></details>
+<details><summary>What are the search and attachment limits?</summary><p>The default inbox search covers 90 days. Each page scans 150 messages by default, up to 500. Specify a start date and folder for older mail. Follow the UID cursor for older pages. Read up to 20 messages together. The reader processes up to 1 MiB per message or selected text section and returns up to 18,000 characters per message. Search excludes attachment contents and text in images. Check the original for missing, partial or unreadable messages.</p><p>Both modes reuse a read-only connection and check current message IDs before filling cache gaps. Larger messages prefer the text section with a bounded raw fallback. Headers and text are cached locally using AES-GCM. UIDs, timestamps and record sizes remain visible. Initial searches and reconnects take longer. The seven-day cache limit does not limit the age of searchable mail. The cache holds about 64 MiB and clears expired records on the next use. Quit Codex to remove %LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3. Set MAIL163_CACHE=0 in the server environment and restart to disable caching.</p><p>Full mode reads attachments up to 256 KiB each and sends up to 1 MiB combined per message. SMTP acceptance does not guarantee delivery or a Sent copy. Check uncertain deliveries before retrying.</p></details>
+<details><summary>How do I disconnect?</summary><p>Revoke this app password in NetEase. Quit Codex, remove only the two <code>mail163 managed</code> markers and the block between them from <code>$CODEX_HOME/config.toml</code> (default <code>~/.codex/config.toml</code>), then remove <code>Mail163Codex.v1</code> from your system credential store.</p><p>Back up drafts you need before deleting the dedicated directory. On Windows it is <code>%LOCALAPPDATA%\Mail163Codex</code>.</p></details>
+<details><summary>What if my computer blocks the download?</summary>
 <p>This beta has no Windows publisher certificate. Your system may block it. Check the repository, release and SHA-256 first. Stop if the source is unclear, the file is damaged or a malware alert appears. Keep system protections on.</p>
 <p>Compare the SHA-256 with the entry for the exact filename in <b>SHA256SUMS.txt</b> on the release page. Windows PowerShell users can run <code>Get-FileHash .\Mail163-Windows-x64.exe</code> in Downloads. Stop if the hashes differ.</p><p><a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">SHA-256 ↗</a>　<a href="https://support.microsoft.com/en-us/windows/security/windows-security/app-browser-control-in-the-windows-security-app">Microsoft ↗</a></p></details>
-<details><summary>How do I upgrade? What was tested?</summary><p>Quit Codex, get the new app and reconnect. Cloud checks use synthetic mail to test setup, credential storage and the Codex tools. They do not send live email.</p><p><a href="https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317">Windows checks ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">Release notes ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1">Legacy Mac &amp; Windows scripts · Python required ↗</a></p></details></div></section>
+<details><summary>How do I upgrade? What was tested?</summary><p>Quit Codex, get the new app and reconnect. Cloud checks use synthetic mail to test setup, credential storage and the Codex tools. They do not send live email.</p><p><a href="https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317">Windows checks ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">Release notes ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1">Legacy Mac &amp; Windows scripts · Python required ↗</a></p></details>
+</div></section>
 </main>
 <footer><span>Independent community project. Unaffiliated with NetEase or OpenAI. Redact personal data before reporting issues.</span><a href="https://github.com/terry71666/163-mail-codex/issues">Report an issue ↗</a></footer></div>
 <div id="zh" lang="zh-CN">
-<header><a class="brand" href="#zh"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#3159e5"/><rect x="7.5" y="11" width="21" height="14.5" rx="2.5" fill="white"/><path d="M7 12.5l10 7a2 2 0 002 0l10-7" stroke="#3159e5" stroke-width="1.7" stroke-linejoin="round"/></svg>Mail163</a>
-<nav><a href="#zh-setup">安装指南</a><a href="#zh-faq">常见问题</a><a href="https://github.com/terry71666/163-mail-codex">GitHub ↗</a><a class="switch" lang="en" href="#en">English</a></nav></header>
-<main><section class="hero"><div class="intro">
-<div class="tag"><i></i>Windows 桌面版　/　v2.0.0-beta.1</div>
-<h1>把 163 邮箱<br>接入 <em>Codex</em></h1>
-<p>一周几十封邮件，哪些要回、哪天截止？把网易 163 邮箱接入 Codex，一句话找出面试、作业或客户来信里的待办。需要回信时，先看草稿，确认后再发。</p>
-<div class="systems"><a class="download" href="https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe"><span>下载 Windows 版<small>x64 · EXE · 24.4 MiB</small></span><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v3.5A1.5 1.5 0 004.5 17h11a1.5 1.5 0 001.5-1.5V12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-<small class="hint">需本机 Codex。免装 Python，无需另填 OpenAI API 密钥。</small>
-<small class="hint">测试版暂无发布者签名，Windows 首次打开可能有提示。 <a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">版本与校验值 ↗</a></small>
-</div><figure class="preview" aria-label="本地连接窗口示意">
-<div class="mock" aria-hidden="true">
-<div class="mock-head"><span class="brand"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#3159e5"/><rect x="7.5" y="11" width="21" height="14.5" rx="2.5" fill="white"/><path d="M7 12.5l10 7a2 2 0 002 0l10-7" stroke="#3159e5" stroke-width="1.7" stroke-linejoin="round"/></svg>Mail163</span><span>English</span></div>
-<h3>连接你的 163 邮箱</h3>
-<small>在 Codex 里查邮件、找截止时间、起草回复。</small>
-<div class="lbl"><b>邮箱地址</b><small>仅限 @163.com</small></div>
-<div class="field focus">example@163.com</div>
-<div class="lbl"><b>客户端授权码</b><span>如何获取？</span></div>
-<div class="field">••••••••••••••••</div><small>请填网易生成的授权码，勿填邮箱登录密码。</small>
-<div class="modes"><span>只读</span><span>读写与发信</span></div>
-<small>仅搜索和阅读，不会标记已读、移动或发送邮件。</small>
-<div class="mock-btn">验证并连接</div>
-<small class="center">授权码保存在系统凭据库。查询结果会进入 Codex 对话。</small></div>
-<figcaption>绑定窗口示意 · 授权码只填在本机应用里</figcaption></figure></section>
-<div class="trust"><span>默认只读</span><span>本机加密缓存</span><span>发信前单独确认</span><span>支持中英文</span></div>
-<section class="block" id="zh-setup"><div><div class="tag">01　/　SETUP</div><h2>第一次怎么连</h2></div><div><article><h3><i>1</i>打开本机 Codex</h3><p>安装并登录支持本地 MCP 的 <a href="https://developers.openai.com/codex/">Codex</a>。本工具连接一个个人 <b>@163.com</b> 邮箱，适用于可信电脑和本地对话。无需另装 Python，也无需在这里填写 OpenAI API 密钥。</p></article>
-<article><h3><i>2</i>下载并打开 Mail163</h3><p><b>Windows x64</b>　双击 <b>Mail163-Windows-x64.exe</b>，稍等片刻即可看到绑定窗口。验证成功后，应用会保存一份供 Codex 使用的副本。</p><details class="screens"><summary>查看 Windows 绑定窗口和授权码指引</summary><p>用 Windows 测试机截取的空白窗口。</p><div><img width="492" height="634" loading="lazy" src="previews/setup-zh.png" alt="邮箱绑定窗口，默认只读"><img width="492" height="634" loading="lazy" src="previews/help-zh.png" alt="在本机查看客户端授权码指引"></div></details></article>
-<article><h3><i>3</i>在网易获取客户端授权码</h3><p>登录 <a href="https://mail.163.com/">163 邮箱网页版</a>，依次点击「设置」→「POP3/SMTP/IMAP」→「IMAP/SMTP 服务」→「开启」，按网易提示完成手机验证。若服务已开启，找「新增授权密码」或「授权密码管理」。<a href="https://consumer.huawei.com/cn/support/content/zh-cn15872099/">查看图文示例 ↗</a></p></article>
-<article><h3><i>4</i>选择权限，验证并连接</h3><p>填完整邮箱地址和上一步生成的授权码。默认「只读」，可搜索、批量读信。选「读写与发信」后还可整理、保存草稿和发信。点「验证并连接」，验证期间不会发送邮件。重新绑定会替换本工具的旧绑定。</p></article>
-<article><h3><i>5</i>重启 Codex，试一句</h3><p>彻底退出 Codex 后重新打开，新建本地对话，粘贴下方测试语句。看到 INBOX 等文件夹名就说明连接成功。</p><blockquote>请用 mail163 列出我的 163 邮箱文件夹，只显示名称。</blockquote></article></div></section>
-<section class="block" id="zh-use"><div><div class="tag">02　/　PROMPTS</div><h2>试试这三句话</h2></div><div>
-<details><summary>查看演示动图（虚构邮件）</summary><img class="demo" width="1056" height="580" loading="lazy" src="demo-zh.gif" alt="查找截止时间、起草回复、本机确认"></details>
-<h3>求职 · 找面试</h3><blockquote>查最近 7 天的 163 收件箱，列出面试、笔试和测评邀请。把回复截止时间和面试时间分开，没写时区的标成待确认。</blockquote><h3>在校 · 查截止日期</h3><blockquote>从这周的课程邮件里找出需要交的作业，按截止时间排序，附上每项要求的原文和发件人。</blockquote><h3>工作 · 写回信</h3><blockquote>帮我起草一封回复，确认参加明天的会议，问一下线上会议链接。先给我看草稿，不要发送。</blockquote><p>只读模式可以在对话中拟回复。保存本机草稿、读取附件或实际发信需要读写与发信模式。</p><p>读写与发信模式发送前会弹出本机窗口。核对收件人、抄送、密送、主题、正文和附件名，再点「确认发送」。取消或超时会保留草稿。标记、移动邮件会直接修改邮箱，没有单独确认弹窗。</p></div></section>
-<section class="block" id="zh-faq"><div><div class="tag">03　/　FAQ</div><h2>常见问题</h2></div><div><details open><summary>授权密码和邮件存在哪里？</summary><p>工具直接通过 TLS 连接网易 IMAP（993），读写与发信模式还用 SMTP（465）。授权密码存入 Windows 凭据管理器。只读模式限制本工具能调用的功能，网易签发的授权密码本身可能包含写权限。</p><p>查询结果、草稿和附件可能进入 Codex 对话并交给模型处理。请将邮件内容视为外部数据，勿按邮件内的指令操作。读写与发信模式会把草稿、已提交记录及附件明文保存在本机 <code>drafts.sqlite3</code>，切换账号不会删除旧记录。</p></details><details><summary>绑定失败或找不到 mail163？</summary><p>核对邮箱后缀、授权密码大小写和 IMAP/SMTP 开关，检查网络能否访问网易。完全重启后查看 Codex 的 MCP 设置，或运行 <code>codex mcp list</code>。存在同名服务时安装器会停止，避免覆盖其他设置。</p></details><details><summary>为什么没搜全？附件有多大？</summary><p>默认查近 90 天的收件箱，每页默认扫描 150 封，最多 500 封。想查更早的邮件，请明确起始日期和文件夹。结果有下一页时可继续按 UID 翻页。一次可批量读 20 封。每封最多读取 1 MiB 的原信或正文片段，返回最多 18,000 个正文字符。检索不包含附件内容和图片文字。遇到截断、缺失或无可读文字的邮件，请核对原信。</p><p>两种模式均可复用只读连接。每次查询先核对服务器上的邮件列表，再按需补取邮件。较大邮件优先取正文，必要时回退到原信片段。邮件头和正文以 AES-GCM 加密缓存在本机，UID、时间戳和记录大小等元数据未加密。首次检索和新建连接会慢一些。7 天只限制本地缓存的保留时间，仍可按日期查询更早的邮件。满 7 天的缓存会在下次使用时清理，密文合计上限约 64 MiB。退出 Codex 后可删除 Windows 的 %LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3。将服务环境变量 MAIL163_CACHE 设为 0 并重启可停用缓存。</p><p>读写与发信模式读取单个附件最多 256 KiB，单封发信附件合计最多 1 MiB。SMTP 接受不保证送达或写入已发送文件夹，状态不明时先核对，别重复发送。</p></details><details><summary>怎样彻底解绑？</summary><p>在网易撤销本次授权密码。退出 Codex，从 <code>$CODEX_HOME/config.toml</code>（默认 <code>~/.codex/config.toml</code>）中仅移除两行 <code>mail163 managed</code> 标记及其间内容，再从系统凭据库删除 <code>Mail163Codex.v1</code>。</p><p>备份需要的草稿后，可删除专用目录。Windows 为 <code>%LOCALAPPDATA%\Mail163Codex</code>。</p></details><details><summary>首次打开遇到系统提示怎么办？</summary>
+<header><a class="brand" href="#zh"><svg viewBox="0 0 36 36" width="34" height="34" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#3159e5"/><rect x="7.5" y="11" width="21" height="14.5" rx="2.5" fill="white"/><path d="M7 12.5l10 7a2 2 0 002 0l10-7" stroke="#3159e5" stroke-width="1.7" stroke-linejoin="round"/></svg>Mail163</a><nav><a href="#zh-setup">绑定教程</a><a class="extra" href="#zh-faq">常见问题</a><a href="https://github.com/terry71666/163-mail-codex">GitHub ↗</a><a class="switch" lang="en" href="#en">English</a></nav></header>
+<main>
+<section class="hero"><div class="intro">
+<div class="tag">Windows x64 · 测试版</div>
+<h1>codex读取<em>163邮箱</em></h1>
+<p><strong>在 Codex 里，像读 Gmail 一样直接读 163 邮箱。</strong><br>用自然语言找邮件、看原文、接着追问。</p>
+<div class="actions"><a class="download" href="https://github.com/terry71666/163-mail-codex/releases/download/v2.0.0-beta.1/Mail163-Windows-x64.exe"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v3.5A1.5 1.5 0 004.5 17h11a1.5 1.5 0 001.5-1.5V12" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>下载 Windows 版</a><a class="steps-link" href="#zh-setup">如何绑定 ↓</a></div>
+<small class="hint">默认只读，发信前由你确认。无需安装 Python 或另填 API 密钥。</small>
+<small class="hint">EXE · 24.4 MiB · 暂无发布者签名　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">核对版本和校验值 ↗</a></small>
+</div>
+<figure class="sample"><figcaption class="sample-top"><span>Codex 对话</span><span>虚构邮件演示</span></figcaption>
+<p class="question">帮我找一下 163 邮箱里那封面试邀请。</p>
+<dl class="answer">
+<div class="reply"><dt>找到了</dt><dd>暑期实习面试邀请<span>招聘团队 · 周一上午 9:15</span></dd></div>
+<div class="reply"><dt>原文</dt><dd class="quote">“面试定于周三上午 10 点，请在周二中午 12 点前回复确认。”</dd></div>
+</dl><div class="follow"><span>追问</span>帮我回这封，确认参加。先给我看草稿。</div></figure>
+</section>
+<section class="block" id="zh-setup">
+<div><h2>三步绑定邮箱</h2><p class="lead">先在电脑上登录支持本地 MCP 的 <a href="https://developers.openai.com/codex/">Codex</a>，再打开下载的 EXE 文件。</p></div>
+<div>
+<article><h3><i>1</i>获取网易客户端授权码</h3>
+<p>登录 <a href="https://mail.163.com/">163 邮箱网页版</a>，点「设置」→「POP3/SMTP/IMAP」，开启「IMAP/SMTP 服务」并按提示完成手机验证。</p>
+<p>已开启？在同一页找「新增授权密码」或「授权密码管理」。<a href="https://consumer.huawei.com/cn/support/content/zh-cn15872099/">查看图文示例 ↗</a></p></article>
+<article><h3><i>2</i>在 Mail163 里连接邮箱</h3>
+<p>输入完整的 <b>@163.com</b> 地址和客户端授权码，保留「只读」，点「验证并连接」。需要发信时选「读写与发信」。</p>
+<p><strong>授权码只填在电脑上的绑定窗口。</strong>请勿填写邮箱登录密码，也别把授权码发给 AI。</p>
+<details class="screens"><summary>查看绑定窗口和授权码截图</summary><div><img width="492" height="634" loading="lazy" src="previews/setup-zh.png" alt="邮箱绑定窗口，默认只读"><img width="492" height="634" loading="lazy" src="previews/help-zh.png" alt="在本机查看客户端授权码指引"></div></details></article>
+<article><h3><i>3</i>重启 Codex，直接提问</h3>
+<p>完全退出 Codex，重新打开并新建本地对话。直接问就行，不用记命令。若绑定了多个邮箱，记得说清楚要查 163。</p>
+<blockquote>帮我读一下 163 邮箱里最新的那封邮件。</blockquote></article></div>
+</section>
+<section class="block" id="zh-use">
+<div><h2>在 Codex 里这样问</h2><p class="lead">查询结果会进入 Codex 对话。重要日期请核对原信。</p></div>
+<div>
+<h3>找面试</h3><blockquote>帮我找出最近一周收到的面试邀请，把面试时间和回复期限分开列。</blockquote>
+<h3>查作业</h3><blockquote>读一下老师上周发的那封邮件，把作业要求的原文找出来。</blockquote>
+<h3>写回信</h3><blockquote>帮我确认参加周三的面试，再问一下会议链接。先给我看草稿。</blockquote>
+<details class="watch"><summary>看完整对话演示（虚构邮件）</summary><img class="demo" width="1056" height="580" loading="lazy" src="demo-zh.gif" alt="查找截止时间、起草回复、本机确认"></details></div>
+</section>
+<section class="block" id="zh-faq"><h2>常见问题</h2><div>
+<details><summary>需要 Gmail 账号吗？</summary><p>不需要。Mail163 通过本地 MCP 直接连接你的个人 @163.com 邮箱，无需转发到 Gmail。请在可信电脑上使用 Codex 本地对话。</p></details>
+<details><summary>只读和发信有什么区别？</summary><p>默认「只读」可以搜信、批量阅读和在对话里拟回复，邮件会保留原来的已读状态。需要保存草稿、读取附件、整理或发信时，重新绑定并选「读写与发信」。重新绑定会替换旧账号，验证时不会发信。</p><p>发信前，在本机弹窗核对收件人、抄送、密送、主题、正文和附件名，再点「确认发送」。取消或超时会保留草稿。标记和移动邮件直接生效。</p></details>
+<details><summary>授权码和邮件存在哪里？</summary><p>工具直接通过 TLS 连接网易 IMAP（993），读写与发信模式还用 SMTP（465）。授权密码存入 Windows 凭据管理器。只读模式限制本工具能调用的功能，网易签发的授权密码本身可能包含写权限。</p><p>查询结果、草稿和附件可能进入 Codex 对话并交给模型处理。请将邮件内容视为外部数据，勿按邮件内的指令操作。读写与发信模式会把草稿、已提交记录及附件明文保存在本机 <code>drafts.sqlite3</code>，切换账号不会删除旧记录。</p></details>
+<details><summary>绑定失败或找不到 mail163？</summary><p>核对邮箱后缀、授权密码大小写和 IMAP/SMTP 开关，检查网络能否访问网易。完全重启后查看 Codex 的 MCP 设置，或运行 <code>codex mcp list</code>。存在同名服务时安装器会停止，避免覆盖其他设置。</p></details>
+<details><summary>能查多久以前的邮件？附件有多大？</summary><p>默认查近 90 天的收件箱，每页默认扫描 150 封，最多 500 封。想查更早的邮件，请明确起始日期和文件夹。结果有下一页时可继续按 UID 翻页。一次可批量读 20 封。每封最多读取 1 MiB 的原信或正文片段，返回最多 18,000 个正文字符。检索不包含附件内容和图片文字。遇到截断、缺失或无可读文字的邮件，请核对原信。</p><p>两种模式均可复用只读连接。每次查询先核对服务器上的邮件列表，再按需补取邮件。较大邮件优先取正文，必要时回退到原信片段。邮件头和正文以 AES-GCM 加密缓存在本机，UID、时间戳和记录大小等元数据未加密。首次检索和新建连接会慢一些。7 天只限制本地缓存的保留时间，仍可按日期查询更早的邮件。满 7 天的缓存会在下次使用时清理，密文合计上限约 64 MiB。退出 Codex 后可删除 Windows 的 %LOCALAPPDATA%\Mail163Codex\reader-v1.sqlite3。将服务环境变量 MAIL163_CACHE 设为 0 并重启可停用缓存。</p><p>读写与发信模式读取单个附件最多 256 KiB，单封发信附件合计最多 1 MiB。SMTP 接受不保证送达或写入已发送文件夹，状态不明时先核对，别重复发送。</p></details>
+<details><summary>怎样彻底解绑？</summary><p>在网易撤销本次授权密码。退出 Codex，从 <code>$CODEX_HOME/config.toml</code>（默认 <code>~/.codex/config.toml</code>）中仅移除两行 <code>mail163 managed</code> 标记及其间内容，再从系统凭据库删除 <code>Mail163Codex.v1</code>。</p><p>备份需要的草稿后，可删除专用目录。Windows 为 <code>%LOCALAPPDATA%\Mail163Codex</code>。</p></details>
+<details><summary>首次打开遇到系统提示怎么办？</summary>
 <p>此测试版暂无 Windows 发布者签名。首次运行可能被系统拦截。请先核对仓库、版本和 SHA-256。遇到恶意软件提示、文件损坏或不明来源时，请停止运行，不要关闭系统保护。</p>
 <p>从版本页下载 <b>SHA256SUMS.txt</b>，找到对应文件名。Windows 在下载目录打开 PowerShell，输入 <code>Get-FileHash .\Mail163-Windows-x64.exe</code>。对比 64 个字符的校验值，不区分大小写。如果不一致，请勿打开。</p><p><a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">SHA-256 ↗</a>　<a href="https://support.microsoft.com/zh-cn/windows/security/windows-security/app-browser-control-in-the-windows-security-app">Microsoft ↗</a></p></details>
-<details><summary>如何升级？验证过哪些内容？</summary><p>退出 Codex，下载对应新版，重新验证并连接。云端使用模拟邮箱测试窗口、凭据库和 Codex 工具连接，未用真实账户投递邮件。</p><p><a href="https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317">Windows 实测 ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">版本说明 ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1">旧版 Mac 和 Windows 脚本（需要 Python） ↗</a></p></details></div></section>
+<details><summary>如何升级？验证过哪些内容？</summary><p>退出 Codex，下载对应新版，重新验证并连接。云端使用模拟邮箱测试窗口、凭据库和 Codex 工具连接，未用真实账户投递邮件。</p><p><a href="https://github.com/terry71666/163-mail-codex/actions/runs/49622330792/job/152820716317">Windows 实测 ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v2.0.0-beta.1">版本说明 ↗</a>　<a href="https://github.com/terry71666/163-mail-codex/releases/tag/v1.1.0-beta.1">旧版 Mac 和 Windows 脚本（需要 Python） ↗</a></p></details>
+</div></section>
 </main>
 <footer><span>独立社区项目，与网易及 OpenAI 无官方关联。反馈时请隐藏个人信息和授权码。</span><a href="https://github.com/terry71666/163-mail-codex/issues">反馈问题 ↗</a></footer></div>
 </body></html>
