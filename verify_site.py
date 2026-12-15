@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent
 VERSION = "v2.0.0-beta.1"
 PROJECT = "https://github.com/terry71666/163-mail-codex"
 PREFIX = PROJECT + "/releases/download/" + VERSION + "/"
-FILES = ["Mail163-Windows-x64.exe", "Mail163-macOS-AppleSilicon.zip", "Mail163-macOS-Intel.zip"]
+FILES = ["Mail163-Windows-x64.exe"]
 
 
 class Page(HTMLParser):
@@ -57,6 +57,7 @@ def check_site():
             assert data.startswith(b"\x89PNG\r\n\x1a\n") and data[16:24] == bytes.fromhex("000001ec0000027a")
         else:
             assert data.startswith(b"GIF8")
+    assert "Mail163-macOS-" not in html and "Mail163.app" not in html
     expected=Counter({PREFIX+item:2 for item in FILES})
     assert Counter(link for link in page.links if "/releases/download/" in link)==expected
     for name in ("README.md","README.en.md"):
@@ -70,7 +71,7 @@ def check_site():
         for target in re.findall(r"\]\(([^)\n]+)\)",doc):
             if not target.startswith(("https://","#")):
                 assert (ROOT/target).is_file(), target
-    print("PASS bilingual README and guide, 3 desktop downloads per language, local illustrations, no web login form")
+    print("PASS bilingual README and guide, verified Windows EXE link in each language, local illustrations, no web login form")
 
 
 if __name__ == "__main__":
