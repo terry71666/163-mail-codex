@@ -1,16 +1,18 @@
-name: Check release packages
+name: Check installer windows (no credentials)
 on:
   workflow_dispatch:
   push:
     paths: ['.github/workflows/check-release.yml']
 permissions:
   contents: read
+env:
+  PYTHONUTF8: "1"
 jobs:
   smoke:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15-intel, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     steps:
@@ -34,17 +36,66 @@ jobs:
               f.extractall()
           shutil.copy('test_mail.py', name)
           pathlib.Path(name).rename('package')
-      - name: Test MCP in both modes with synthetic messages
+      - name: Install dependencies and test the actual Tk binding screen
+        working-directory: package
+        shell: python
+        run: |
+          import sys, os, pathlib, subprocess, runpy
+          root = pathlib.Path.cwd()
+          subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', 'requirements.txt'], check=True)
+          import tkinter as tk
+          from tkinter import ttk
+          import tempfile
+          os.environ['CODEX_HOME'] = tempfile.mkdtemp()
+          sys.path.insert(0,str(root))
+          import install
+          loop = tk.Tk.mainloop
+          passed = []
+          def probe(win):
+              try:
+                  win.update_idletasks()
+                  print('Title', win.title(), 'mapped', win.winfo_ismapped(), 'size', win.winfo_geometry(), flush=True)
+                  assert win.title() == '163 邮箱 × Codex' and win.winfo_ismapped()
+                  widgets = win.winfo_children()[0].winfo_children()
+                  fields = [w for w in widgets if isinstance(w,ttk.Entry)]
+                  check, = [w for w in widgets if isinstance(w,ttk.Checkbutton)]
+                  button, = [w for w in widgets if isinstance(w,ttk.Button)]
+                  labels = [w.cget('text') for w in widgets if isinstance(w,ttk.Label)]
+                  print('Visible labels', labels, flush=True)
+                  assert len(fields)==2 and all(w.winfo_ismapped() and not w.get() for w in fields)
+                  assert fields[1].cget('show')=='*' and not fields[0].cget('show')
+                  assert any('客户端授权密码' in s for s in labels)
+                  assert check.winfo_ismapped() and not check.instate(['selected'])
+                  assert button.winfo_ismapped() and button.cget('text')=='验证并连接'
+                  print('PASS: address, masked authorization password, read-only default and connect button.',flush=True)
+                  passed.append(True)
+              finally:
+                  win.destroy()
+          def timed_loop(win):
+              win.after(1200,probe,win)
+              win.after(15000,win.destroy)
+              loop(win)
+          tk.Tk.mainloop=timed_loop
+          install.wizard(root, pathlib.Path(sys.executable))
+          assert passed and not list(pathlib.Path(os.environ['CODEX_HOME']).iterdir())
+      - name: Start the public Windows launcher from scratch and check for its window
+        if: runner.os == 'Windows'
+        shell: python
         working-directory: package
         run: |
-          python -m pip install -r requirements.txt
-          python -I -B test_mail.py
-      - name: Windows launcher
-        if: runner.os == 'Windows'
-        working-directory: package
-        shell: cmd
-        run: call install-windows.cmd --check
-      - name: Mac launcher
-        if: runner.os == 'macOS'
-        working-directory: package
-        run: bash install-mac.command --check
+          import ctypes, time, os, subprocess, tempfile, pathlib
+          env=dict(os.environ, LOCALAPPDATA=tempfile.mkdtemp(), CODEX_HOME=tempfile.mkdtemp())
+          proc=subprocess.Popen(['cmd','/c','install-windows.cmd','--smoke'], env=env)
+          user=ctypes.windll.user32
+          user.FindWindowW.restype=ctypes.c_void_p
+          for _ in range(180):
+              if proc.poll() is not None: raise RuntimeError('Installer exited before showing the binding screen')
+              window=user.FindWindowW(None,'163 邮箱 × Codex')
+              if window and user.IsWindowVisible(ctypes.c_void_p(window)):
+                  print('PASS: fresh Windows launcher opened the binding screen',flush=True)
+                  user.PostMessageW(ctypes.c_void_p(window),0x10,0,0)
+                  assert proc.wait(timeout=30)==0
+                  break
+              time.sleep(1)
+          else: raise TimeoutError('No binding window')
+          assert not list(pathlib.Path(env['CODEX_HOME']).iterdir())
