@@ -4,7 +4,7 @@ from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-COMMON = ["index.html", "install.py", "confirm.py", "netease_actions.py", "netease_core.py", "reader.py", "requirements.txt"]
+COMMON = ["index.html", "install.py", "confirm.py", "binding.py", "netease_actions.py", "netease_core.py", "reader.py", "requirements.txt"]
 TARGETS = {"windows": "install-windows.cmd", "mac": "install-mac.command"}
 
 
@@ -23,7 +23,7 @@ def build():
                 info.external_attr = (0o100755 if item == launcher else 0o100644) << 16
                 z.writestr(info, blob, compress_type=zipfile.ZIP_DEFLATED)
         with zipfile.ZipFile(path) as z:
-            assert z.testzip() is None and len(z.namelist()) == 8
+            assert z.testzip() is None and len(z.namelist()) == 1 + len(COMMON)
             assert (z.infolist()[0].external_attr >> 16) & 0o111
         lines.append(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name)
     (ROOT / "SHA256SUMS.txt").write_bytes(("\n".join(lines)+"\n").encode())
