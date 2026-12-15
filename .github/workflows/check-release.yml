@@ -1,8 +1,8 @@
-name: Mail163 desktop verification
+name: Mail163 native Mac verification
 on:
   push:
     branches: ['test/desktop-v2']
-    paths: ['.github/workflows/check-release.yml', '*.py', 'requirements*.txt']
+    paths: ['.github/workflows/check-release.yml']
 permissions:
   contents: read
 jobs:
@@ -11,13 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
-            arch: x64
-            package: Windows
-          - os: macos-26-intel
+          - os: macos-15-intel
             arch: x64
             package: Intel
-          - os: macos-15
+          - os: xcode-27
             arch: arm64
             package: AppleSilicon
     name: ${{ matrix.package }}
