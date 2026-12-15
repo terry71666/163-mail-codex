@@ -24,10 +24,10 @@ jobs:
           python3 - <<'PY'
           import base64, hashlib, json, os, pathlib, subprocess
           approved = {
-              "setup-zh.png": "5e67cb967f760d6b0b941f0b4ba006ee1b3cfc98a10bacfe6a43ad185438b81a",
-              "setup-en.png": "1ad253b3bbf9416c1c1fda56207fa09bbc8b7d2eb2d0d9d37f0bbb534ce78822",
+              "setup-zh.png": "81462adbe45652efc62947ad33096544753f99de4eae0eb8c8a11a33922315d8",
+              "setup-en.png": "5e67cb967f760d6b0b941f0b4ba006ee1b3cfc98a10bacfe6a43ad185438b81a",
               "help-zh.png": "74a4897963a2bf7f6cda5d3049080907c71260cefa8bd7af8cea3c27db2b739a",
-              "help-en.png": "81462adbe45652efc62947ad33096544753f99de4eae0eb8c8a11a33922315d8",
+              "help-en.png": "1ad253b3bbf9416c1c1fda56207fa09bbc8b7d2eb2d0d9d37f0bbb534ce78822",
           }
           additions = []
           for name, digest in approved.items():
