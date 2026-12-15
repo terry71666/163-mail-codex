@@ -8,7 +8,6 @@ import json
 import re
 import smtplib
 import sqlite3
-import ssl
 import uuid
 from contextlib import closing, contextmanager
 from email import policy
@@ -18,13 +17,16 @@ from email.utils import formatdate, make_msgid
 from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
+from mcp.server.fastmcp.server import Settings
 from mcp.types import ToolAnnotations
 import sys
 import subprocess
 ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT))
+if not getattr(sys, "frozen", False):
+    sys.path.insert(0, str(ROOT))
 import netease_core as mail
 
+Settings.model_rebuild()  # Resolve the FastMCP lifespan type before the first instance.
 SMTP = {"163.com": ("smtp.163.com", 465)}
 MUTATE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=True)
 READ = ToolAnnotations(readOnlyHint=True, destructiveHint=False, openWorldHint=True)
@@ -287,7 +289,7 @@ def send_draft(draft_id: str, revision: int, user_confirmed: bool = False) -> di
     smtp = None
     try:
         smtp = smtplib.SMTP_SSL(
-            host, port, context=ssl.create_default_context(), timeout=25
+            host, port, context=mail.tls_context(), timeout=25
         )
         smtp.login(binding["login"], binding["code"])
         state, note = (
@@ -598,8 +600,10 @@ def approve(account, payload):
     preview["account"] = account
     preview["files"] = [f"{item['name']} ({item['size']} B)" for item in payload.get("attachments", [])]
     try:
-        proc = subprocess.run([sys.executable, "-I", "-B", str(ROOT / "confirm.py")],
+        args = ["--confirm"] if getattr(sys, "frozen", False) else ["-I", "-B", str(ROOT / "confirm.py")]
+        proc = subprocess.run([sys.executable, *args],
                               input=json.dumps(preview).encode("ascii"),
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                               stdout=subprocess.PIPE, timeout=120)
         return proc.returncode == 0 and proc.stdout.strip() == b"SEND"
     except (OSError, subprocess.TimeoutExpired):

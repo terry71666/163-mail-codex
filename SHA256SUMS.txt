@@ -1,2 +1,1 @@
-aab8ecec4aabaf7b05812e6f41de58c54c7669eb13ddfabf94a8ed67238c8b09  mail163-windows.zip
-1a8e17f58ff57d5c3f44a1fd77111c01396d0d22e4ed9510d7dcd04047e95e68  mail163-mac.zip
+7c30aadfc8a5865c28da7983a48cc73d73c9ca6cb8fc3b0a064e4cf6781dcdf0  Mail163-Windows-x64.exe

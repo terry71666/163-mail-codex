@@ -5,13 +5,12 @@ from pathlib import Path
 import re
 import shutil
 import smtplib
-import ssl
 import subprocess
 import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-FILES = ("netease_actions.py", "netease_core.py", "reader.py", "confirm.py")
+FILES = ("netease_actions.py", "netease_core.py", "reader.py", "confirm.py", "binding.py")
 BEGIN = "# >>> mail163 managed v1"
 END = "# <<< mail163 managed v1"
 
@@ -26,7 +25,7 @@ def config_path():
     return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser() / "config.toml"
 
 
-def configure(raw, exe, full):
+def configure(raw, exe, full, *, desktop=False):
     import tomllib
     text = raw.decode("utf-8")
     previous = tomllib.loads(text)
@@ -48,7 +47,9 @@ def configure(raw, exe, full):
             raise ValueError("存在同名服务")
         left = text + (nl if text and not text.endswith("\n") else "")
         right = nl
-    args = ["-I", "-B", str(exe.parents[2] / "netease_actions.py")] + (["--full"] if full else [])
+    args = ["--mcp"] if desktop else ["-I", "-B", str(exe.parents[2] / "netease_actions.py")]
+    if full:
+        args.append("--full")
     expected = {"command": str(exe), "args": args, "tool_timeout_sec": 180}
     section = nl.join([BEGIN, "[mcp_servers.mail163]"] +
                       [f"{k} = {json.dumps(v, ensure_ascii=False)}" for k,v in expected.items()] + [END])
@@ -74,7 +75,7 @@ def verify(mail, address, code, full):
     with mail.connect(dict(address=address, code=code)) as connection:
         mail.select_readonly(connection, "INBOX")
     if full:
-        with smtplib.SMTP_SSL("smtp.163.com", 465, timeout=22, context=ssl.create_default_context()) as smtp:
+        with smtplib.SMTP_SSL("smtp.163.com", 465, timeout=22, context=mail.tls_context()) as smtp:
             smtp.login(address, code)
 
 

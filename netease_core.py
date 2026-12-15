@@ -6,6 +6,7 @@ import json
 import re
 import ssl
 import sys
+import certifi
 from contextlib import contextmanager
 from datetime import date, timedelta
 from email import policy
@@ -14,6 +15,12 @@ from html.parser import HTMLParser
 from typing import Any
 
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def tls_context():
+    context = ssl.create_default_context()
+    context.load_verify_locations(cafile=certifi.where())
+    return context
 
 
 def vault():
@@ -46,7 +53,7 @@ def load_binding():
 
 @contextmanager
 def connect(binding):
-    with imaplib.IMAP4_SSL("imap.163.com",993,ssl_context=ssl.create_default_context(),timeout=22) as client:
+    with imaplib.IMAP4_SSL("imap.163.com",993,ssl_context=tls_context(),timeout=22) as client:
         try:
             client.login(binding["address"],binding["code"])
             if "ID" in client.capabilities:

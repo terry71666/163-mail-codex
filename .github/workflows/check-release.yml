@@ -1,50 +1,39 @@
-name: Check release packages
+name: Verify the published Windows package
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/check-release.yml']
 permissions:
   contents: read
 jobs:
-  smoke:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 8
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
-          python-version: '3.13'
-      - name: Fetch and verify release
+          python-version: '3.12'
+      - name: Check both guides and the public EXE
         shell: python
         run: |
-          import hashlib, pathlib, shutil, sys, urllib.request, zipfile
-          target = 'mac' if sys.platform == 'darwin' else 'windows'
-          name = 'mail163-' + target
-          blob = urllib.request.urlopen('https://github.com/terry71666/163-mail-codex/releases/download/v1.1.0-beta.1/' + name + '.zip', timeout=45).read()
-          assert hashlib.sha256(blob).hexdigest() + '  ' + name + '.zip' in pathlib.Path('SHA256SUMS.txt').read_text().splitlines()
-          pathlib.Path('test.zip').write_bytes(blob)
-          with zipfile.ZipFile('test.zip') as f:
-              assert f.testzip() is None
-              f.extractall()
-          shutil.copy('test_mail.py', name)
-          pathlib.Path(name).rename('package')
-      - name: Test MCP in both modes with synthetic messages
-        working-directory: package
+          import hashlib, pathlib, sys, urllib.request
+          root = pathlib.Path.cwd()
+          sys.path.insert(0, str(root))
+          from verify_site import check_site, FILES, PREFIX
+          check_site()
+          name, = FILES
+          with urllib.request.urlopen(PREFIX + name, timeout=75) as response:
+              payload = response.read()
+          digest = hashlib.sha256(payload).hexdigest()
+          assert digest + '  ' + name in (root / 'SHA256SUMS.txt').read_text().splitlines()
+          (root / 'dist').mkdir(exist_ok=True)
+          (root / 'dist' / name).write_bytes(payload)
+          print('Verified SHA-256', digest, name)
+      - name: Check the binding window, temporary vault item, send cancellation and MCP
         run: |
           python -m pip install -r requirements.txt
           python -I -B test_mail.py
-      - name: Windows launcher
-        if: runner.os == 'Windows'
-        working-directory: package
-        shell: cmd
-        run: call install-windows.cmd --check
-      - name: Mac launcher
-        if: runner.os == 'macOS'
-        working-directory: package
-        run: bash install-mac.command --check
+          python -I -B test_desktop.py
