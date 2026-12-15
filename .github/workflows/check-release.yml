@@ -1,55 +1,35 @@
-name: Mail163 app on macOS 26
+name: Publish verified Mail163 for Windows
 on:
   push:
     branches: ['test/desktop-v2']
     paths: ['.github/workflows/check-release.yml']
-permissions:
-  contents: read
+permissions: {}
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-26-intel
-            arch: x64
-            package: Intel
-          - os: macos-26
-            arch: arm64
-            package: AppleSilicon
-    name: ${{ matrix.package }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
-    env:
-      PYTHONUTF8: '1'
-      PYTHONDONTWRITEBYTECODE: '1'
+  publish:
+    if: github.repository == 'terry71666/163-mail-codex' && github.ref == 'refs/heads/test/desktop-v2' && github.actor == 'terry71666'
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12.10'
-          architecture: ${{ matrix.arch }}
-      - name: Prepare isolated build tools
-        run: |
-          sw_vers
-          uname -m
-          python -c "import platform, tkinter; print(platform.platform(),platform.machine(),tkinter.TkVersion)"
-          python -m pip install --disable-pip-version-check -r requirements-build.txt
-          python -m pip check
-      - name: Mail, cache, permissions, drafts and rollback
-        run: python -I -B test_mail.py
-      - name: Build executable with bundled runtime
-        run: python -I -B package_desktop.py
+      - name: Verify the exact pretested files and publish the desktop beta
+        shell: bash
         env:
-          PYINSTALLER_STRICT_BUNDLE_CODESIGN_ERROR: '1'
-      - name: Open and verify the actual package without Python on PATH
-        run: python -I -B test_desktop.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: desktop-${{ matrix.package }}
-          path: dist/Mail163-*
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 7
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 -I -B verify_site.py
+          test -z "$(git status --porcelain)"
+          test "$(cat SHA256SUMS.txt)" = "7c30aadfc8a5865c28da7983a48cc73d73c9ca6cb8fc3b0a064e4cf6781dcdf0  Mail163-Windows-x64.exe"
+          mkdir -p verified
+          gh run download 49622330792 --name desktop-Windows --dir verified
+          gh run download 49627032724 --name notices --dir notices
+          echo "419e0301c069051bdedb33c9dd5cb18377daa23f2e1e6d6c8bcb28084467d2ff  notices/THIRD-PARTY-NOTICES.txt" | sha256sum --check --strict
+          (cd verified && sha256sum --strict --check ../SHA256SUMS.txt)
+          test "$(wc -l < SHA256SUMS.txt)" -eq 1
+          gh release create v2.0.0-beta.1 --target "$GITHUB_SHA" --prerelease --title '163 邮箱 × Codex · Windows 双击连接，免装 Python' --notes-file release.md SHA256SUMS.txt notices/THIRD-PARTY-NOTICES.txt verified/Mail163-Windows-x64.exe
