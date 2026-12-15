@@ -1,25 +1,54 @@
-name: Desktop environment check
+name: Mail163 desktop verification
 on:
   push:
     branches: ['test/desktop-v2']
-    paths: ['.github/workflows/check-release.yml']
+    paths: ['.github/workflows/check-release.yml', '*.py', 'requirements*.txt']
 permissions:
   contents: read
 jobs:
-  mac:
+  desktop:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-26-intel]
+        include:
+          - os: windows-latest
+            arch: x64
+            package: Windows
+          - os: macos-26-intel
+            arch: x64
+            package: Intel
+          - os: macos-15
+            arch: arm64
+            package: AppleSilicon
+    name: ${{ matrix.package }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Check native Apple build and UI tools
+          architecture: ${{ matrix.arch }}
+      - name: Prepare isolated build tools
         run: |
-          sw_vers
-          uname -m
-          python -c 'import tkinter as tk; root=tk.Tk(); root.update(); print(root.winfo_ismapped()); root.destroy()'
-          which codesign ditto
+          python -c "import platform, tkinter; print(platform.platform(),platform.machine(),tkinter.TkVersion)"
+          python -m pip install --disable-pip-version-check -r requirements-build.txt
+          python -m pip check
+      - name: Mail, cache, permissions, drafts and rollback
+        run: python -I -B test_mail.py
+      - name: Build executable with bundled runtime
+        run: python -I -B package_desktop.py
+      - name: Open and verify the actual package without Python on PATH
+        run: python -I -B test_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.package }}
+          path: dist/Mail163-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
