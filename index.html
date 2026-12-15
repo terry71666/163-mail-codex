@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>163 邮箱 × Codex · 下载与使用指南</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding:24px}body{margin:0;background:#faf9f6;color:#202725;font:16px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}a{color:#a63126;text-underline-offset:4px}header,main,footer{width:min(1080px,90%);margin:auto}header,nav,.buttons,.bar,footer{display:flex;align-items:center;gap:20px;flex-wrap:wrap}header,footer,.bar{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid #deded9}header b{display:flex;align-items:center;gap:10px;font-size:18px}nav a,footer a{color:inherit;text-decoration:none;font-size:14px}a:hover{text-decoration:underline}.intro{display:grid;grid-template-columns:1.2fr 1fr;gap:7%;padding:84px 0;align-items:center}.tag,small,footer{color:#626864;font-size:13px}.tag{letter-spacing:2px;font-weight:650;color:#a63126}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,4.6vw,62px);line-height:1.22;letter-spacing:-.04em;margin:16px 0 20px}em{font-style:normal;color:#ba392b}p,li{color:#474e4a}p+p{margin-top:10px}.buttons{gap:10px;margin:28px 0 12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 22px;text-decoration:none;border-radius:10px;background:#202725;color:white;font-weight:600}.btn:first-child{background:#b7362a}.btn:hover{opacity:.87;text-decoration:none}.mock{background:white;border:1px solid #deded9;border-radius:20px;box-shadow:0 18px 42px #34312a0c;padding:26px}.bar{border-bottom:1px solid #eae9e5;padding-bottom:16px}.query{background:#f1f2ee;border-radius:14px 14px 2px 14px;padding:14px 17px;margin:26px 0 22px 12%;color:#202725}.row{padding:13px 0;display:grid;grid-template-columns:66px 1fr;gap:14px;border-bottom:1px dashed #deded9;font-size:15px}.row b{color:#ac3427}.row:last-child{border:0;padding-bottom:0}.group{display:grid;grid-template-columns:30% 1fr;gap:6%;padding:50px 0;border-top:1px solid #deded9}h2{font-size:28px;letter-spacing:-1px;line-height:1.4;margin:8px 0}h3{font-size:19px;margin:0 0 6px}article+article{margin-top:30px}.path,blockquote{border-left:3px solid #c04333;background:#f5eee7;padding:15px 20px;margin:16px 0}.path b{color:#96382b}.path span{color:#a3988c;padding:0 9px}ol{padding-left:22px;margin:10px 0}li+li{margin-top:9px}code{background:#ecece7;padding:2px 6px;border-radius:4px;font-size:.9em}details{border-bottom:1px solid #deded9;padding:14px 0}summary{cursor:pointer;font-weight:600}details p{margin-top:10px}footer{padding:28px 0 42px;border-top:1px solid #deded9}small{display:block}strong{color:#202725}
+@media(max-width:800px){header{gap:12px}.intro,.group{grid-template-columns:1fr;gap:26px;padding:38px 0}.mock{padding:20px}nav{gap:12px}h2{font-size:24px}.btn{padding:12px;font-size:15px;gap:6px;flex:auto}.path span{padding:0 3px}.intro p{font-size:15px}header b{font-size:16px}nav a{font-size:13px}}
+@media print{.intro,.group{display:block;padding:20px 0}.mock{display:none}details{break-inside:avoid}a{color:black}}
+</style></head>
+<body><header><b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#b7362a"/><path d="M6 10h20v13H6zM6 10l10 8 10-8" stroke="white" fill="none" stroke-linejoin="round" stroke-width="1.7"/></svg>163 邮箱 × Codex</b>
+<nav><a href="#setup">安装指南</a><a href="#faq">常见问题</a><a href="https://github.com/terry71666/163-mail-codex">GitHub ↗</a></nav></header>
+<main><section class="intro"><div><div class="tag">本地邮箱助手　/　BETA 01</div>
+<h1>在 Codex 里<br>查收 <em>163 邮件</em></h1>
+<p>面试通知、快递提醒、待回复的邮件，直接问一句。需要回信时，让 Codex 先起草，你核对后再发。</p>
+<div class="buttons"><a class="btn" href="https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.1/mail163-windows.zip">↓ Windows 版</a><a class="btn" href="https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.1/mail163-mac.zip">↓ Mac 版</a></div>
+<small>ZIP 脚本安装包 · 需要本机 Codex 和 Python 3.11+<br>默认只读 · Mac 版尚待真机验证</small></div>
+<div class="mock"><div class="bar"><b>收件箱速览</b><small>虚构对话示例</small></div><p class="query">帮我看看最近三天的 163 邮件，有哪些事情今天得办？</p>
+<strong>今天有两件事需要处理</strong>
+<div class="row"><b>12:00 前</b><span>回复面试邀请，确认明天的时间。</span></div><div class="row"><b>17:30 前</b><span>到前台取件，记得带证件。</span></div>
+<div class="row"><b>可稍后</b><span>本周活动简报，无需回复。</span></div></div></section>
+<section class="group" id="setup"><div><div class="tag">01 / 准备</div><h2>找到授权密码</h2></div>
+<div><p>在电脑上打开 <a href="https://mail.163.com/">网易 163 邮箱网页版 ↗</a>，登录自己的个人邮箱。只支持以 <strong>@163.com</strong> 结尾的地址。</p>
+<div class="path"><b>设置</b><span>›</span> POP3/SMTP/IMAP <span>›</span><b>IMAP/SMTP 服务</b></div>
+<ol><li>点击「开启」，按网易提示完成手机验证。如果服务已开启，找「新增授权密码」或「授权密码管理」。不同版本的菜单名称可能略有差异。</li>
+<li>复制新生成的客户端授权密码。找不到入口可以看<a href="https://consumer.huawei.com/cn/support/content/zh-cn15872099/">图文示例 ↗</a>。</li></ol>
+<p><strong>只在本机安装窗口粘贴授权密码。</strong>不要填邮箱登录密码，也不要把授权密码发给 AI、贴到网页或截图分享。</p></div></section>
+<section class="group"><div><div class="tag">02 / 安装</div><h2>按系统选一个包</h2></div>
+<div><article><h3>先检查电脑环境</h3><p>需要已登录的 <a href="https://developers.openai.com/codex/">Codex</a> 本地客户端或命令行，以及带 Tk 的 <a href="https://www.python.org/downloads/">Python 3.11 或以上版本</a>，建议选 3.13。首次安装会从 PyPI 下载依赖，请保持联网。无需另填 OpenAI API 密钥。</p></article>
+<article><h3>Windows</h3><p>右键 ZIP 选「全部解压」，打开文件夹，双击 <code>install-windows.cmd</code>，等绑定窗口出现。若提示找不到 Python，安装 Python 时勾选添加到 PATH，重新打开安装包。</p></article>
+<article><h3>Mac</h3><p>双击 ZIP 解压，再打开 <code>install-mac.command</code>。如系统提示脚本不可执行，请先核对来源和源码。也可在终端输入 <code>python3 -I -B </code>，留一个空格，把解压出的 <code>install.py</code> 拖进去后回车。无需关闭系统安全保护。</p></article>
+<article><h3>在弹窗里绑定</h3><p>填写完整邮箱和授权密码，点击「验证并连接」。默认只读。想整理邮件、发信或回复，勾选「开启完整版」。验证只检查登录和收件箱访问，不发测试邮件。</p></article></div></section>
+<section class="group"><div><div class="tag">03 / 使用</div><h2>重开 Codex 试一句</h2></div><div>
+<p>完全退出 Codex，重新启动并新建本地对话。先用第一句检查连接，再试试后面的用法。</p>
+<blockquote>请用 mail163 列出我的 163 邮箱文件夹，只显示名称。</blockquote>
+<blockquote>查最近 7 天的 163 收件箱，把要回复的邮件按截止时间排序，附上发件人和原文依据。</blockquote>
+<blockquote>帮我起草一封回复，确认参加面试。先给我看草稿，不要发送。</blockquote>
+<p>完整版发信时还会弹出本机窗口。检查收件人、抄送、密送、附件名和正文，点击「确认发送」才会投递。取消或超时会保留草稿。标记和移动邮件会直接修改邮箱，请明确指定范围。</p></div></section>
+<section class="group" id="faq"><div><div class="tag">04 / 帮助</div><h2>常见问题</h2></div><div>
+<details open><summary>哪些数据会离开电脑？</summary><p>本工具直接连接网易。授权密码存入 Windows 凭据管理器或 Mac 钥匙串。返回的邮件、附件和草稿内容可能进入 Codex 对话并交给模型处理。只读限制的是工具能力，网易签发的授权密码本身可能有写入权限。请仅在可信电脑和工作区使用。</p></details>
+<details><summary>验证失败或找不到 mail163？</summary><p>检查后缀、授权密码大小写和 IMAP/SMTP 服务。确认能访问 PyPI 和网易的 993 端口，完整版还需要 465。重启后查看 Codex 的 MCP 设置，或运行 <code>codex mcp list</code>。已有同名服务时安装器会停止，避免覆盖。</p></details>
+<details><summary>为什么没有搜全？</summary><p>默认查收件箱近 90 天，首轮扫描最近 150 封。请缩小日期或指定其他文件夹。大邮件和正文检索可能截断，重要信息请回到原邮件核对。</p></details>
+<details><summary>如何切换模式、解绑和清理草稿？</summary><p>重跑安装包即可更换账号或模式。彻底解绑时，先去网易撤销这条授权密码。退出 Codex 后，从 Codex 配置文件 <code>config.toml</code> 中仅移除两行 mail163 managed 标记及其间内容，再从系统凭据库移除 <code>Mail163Codex.v1</code>。如需清除本地明文草稿和附件，先备份需要的内容，再删除专用目录。</p><p>Windows 为 <code>%LOCALAPPDATA%&#92;Mail163Codex</code>，Mac 为 <code>~/Library/Application Support/Mail163Codex</code>。切换账号不会清除旧草稿。</p></details>
+<details><summary>这个版本测试到哪一步？</summary><p>Windows 已检查启动脚本、独立依赖安装和 MCP 连接。读写测试使用模拟邮件，未验证真实投递。Mac 已检查脚本语法和路径逻辑，尚待真机测试。请先选只读试用。</p></details></div></section>
+</main><footer><span>独立社区项目 · 与网易及 OpenAI 无官方关联</span><a href="https://github.com/terry71666/163-mail-codex/releases/tag/v1.0.0-beta.1">版本与校验值 ↗</a><a href="https://github.com/terry71666/163-mail-codex/issues">反馈问题 ↗</a></footer></body></html>
