@@ -1,6 +1,6 @@
 <p align="center"><a href="README.md">简体中文</a>　·　<a href="README.en.md">English</a></p>
 
-# 163 邮箱 × Codex
+# codex读取163邮箱
 
 **哪些邮件今天必须回？**
 
