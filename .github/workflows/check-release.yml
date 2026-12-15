@@ -1,35 +1,39 @@
-name: Publish verified Mail163 for Windows
+name: Verify the published Windows package
 on:
-  push:
-    branches: ['test/desktop-v2']
-    paths: ['.github/workflows/check-release.yml']
-permissions: {}
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  publish:
-    if: github.repository == 'terry71666/163-mail-codex' && github.ref == 'refs/heads/test/desktop-v2' && github.actor == 'terry71666'
-    runs-on: ubuntu-latest
-    timeout-minutes: 7
-    permissions:
-      contents: write
-      actions: read
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Verify the exact pretested files and publish the desktop beta
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check both guides and the public EXE
+        shell: python
         run: |
-          set -euo pipefail
-          python3 -I -B verify_site.py
-          test -z "$(git status --porcelain)"
-          test "$(cat SHA256SUMS.txt)" = "7c30aadfc8a5865c28da7983a48cc73d73c9ca6cb8fc3b0a064e4cf6781dcdf0  Mail163-Windows-x64.exe"
-          mkdir -p verified
-          gh run download 49622330792 --name desktop-Windows --dir verified
-          gh run download 49627032724 --name notices --dir notices
-          echo "419e0301c069051bdedb33c9dd5cb18377daa23f2e1e6d6c8bcb28084467d2ff  notices/THIRD-PARTY-NOTICES.txt" | sha256sum --check --strict
-          (cd verified && sha256sum --strict --check ../SHA256SUMS.txt)
-          test "$(wc -l < SHA256SUMS.txt)" -eq 1
-          gh release create v2.0.0-beta.1 --target "$GITHUB_SHA" --prerelease --title '163 邮箱 × Codex · Windows 双击连接，免装 Python' --notes-file release.md SHA256SUMS.txt notices/THIRD-PARTY-NOTICES.txt verified/Mail163-Windows-x64.exe
+          import hashlib, pathlib, sys, urllib.request
+          root = pathlib.Path.cwd()
+          sys.path.insert(0, str(root))
+          from verify_site import check_site, FILES, PREFIX
+          check_site()
+          name, = FILES
+          with urllib.request.urlopen(PREFIX + name, timeout=75) as response:
+              payload = response.read()
+          digest = hashlib.sha256(payload).hexdigest()
+          assert digest + '  ' + name in (root / 'SHA256SUMS.txt').read_text().splitlines()
+          (root / 'dist').mkdir(exist_ok=True)
+          (root / 'dist' / name).write_bytes(payload)
+          print('Verified SHA-256', digest, name)
+      - name: Check the binding window, temporary vault item, send cancellation and MCP
+        run: |
+          python -m pip install -r requirements.txt
+          python -I -B test_mail.py
+          python -I -B test_desktop.py
