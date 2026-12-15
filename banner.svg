@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="202" viewBox="0 0 1200 202" role="img" aria-label="163 Mail for Codex. MCP, Windows, macOS, Beta">
+<rect width="1200" height="202" rx="26" fill="#182c36"/>
+<g transform="translate(55 49)"><rect width="104" height="104" rx="26" fill="#c43724"/><path d="M21 32h62v43H21z M21 32l31 24 31-24" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/></g>
+<g font-family="Arial,Helvetica,sans-serif" fill="#fff"><text x="195" y="99" font-size="58" font-weight="700" letter-spacing="-1">163 Mail × Codex</text><text x="198" y="142" fill="#bcd4d4" font-size="25" letter-spacing="1">NetEase Mail  /  Local MCP server</text>
+<g font-size="22" font-weight="bold" text-anchor="middle"><rect x="764" y="77" width="146" height="50" rx="25" fill="#304852"/><text x="837" y="110">Windows</text><rect x="921" y="77" width="120" height="50" rx="25" fill="#304852"/><text x="981" y="110">macOS</text><rect x="1052" y="77" width="100" height="50" rx="25" fill="#ffcfb5"/><text x="1102" y="110" fill="#612d1d">Beta</text></g></g></svg>

@@ -1,42 +1,116 @@
-# 在 Codex 里查收 163 邮件
+<p align="center"><a href="README.md">简体中文</a>　·　<a href="README.en.md">English</a></p>
 
-“这周有哪些面试通知？哪几封今天必须回？” 让 Codex 搜索自己的 163 收件箱，按截止时间整理结果。需要回复时，先看草稿，再在电脑上确认发送。
+<p align="center"><img src="banner.svg" alt="163 Mail × Codex" width="860"></p>
 
-**[打开图文安装指南](https://terry71666.github.io/163-mail-codex/)**　·　[Windows 下载](https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.1/mail163-windows.zip)　·　[Mac 下载](https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.1/mail163-mac.zip)　·　[发行说明与校验值](https://github.com/terry71666/163-mail-codex/releases/tag/v1.0.0-beta.1)
+# 163 邮箱 × Codex
 
-仅支持个人 **@163.com** 邮箱和支持本地 MCP 的 Codex。两个 ZIP 均内附可离线打开的 `index.html`。这是独立社区工具，与网易和 OpenAI 无官方关联。
+## 哪些邮件今天必须回？
 
-## 快速开始
+把网易 163 邮箱连到 Codex。问一句，就能从面试邀请、课程通知和客户来信里找出截止时间。需要回信时，让它先起草，等你确认再发。
 
-1. 安装并登录[本地 Codex](https://developers.openai.com/codex/)，准备 [Python 3.11+](https://www.python.org/downloads/)（带 Tk，建议 3.13）。首次安装需联网从 PyPI 下载依赖。
-2. 登录[网易邮箱](https://mail.163.com/)，在「设置 → POP3/SMTP/IMAP」开启 IMAP/SMTP 服务，按手机验证提示生成客户端授权密码。[查看操作示例](https://consumer.huawei.com/cn/support/content/zh-cn15872099/)
-3. 全部解压。Windows 双击 `install-windows.cmd`，Mac 打开 `install-mac.command` 或在解压目录运行 `python3 -I -B install.py`。
-4. 仅在本地绑定窗口输入完整邮箱和授权密码。请勿使用网页登录密码、向聊天窗口粘贴授权密码或把凭据写入配置。程序无需额外的 OpenAI API 密钥。
-5. 点击「验证并连接」，完全退出 Codex 并重开，新建本地对话，输入「请用 mail163 列出我的邮箱文件夹，只显示名称」。
+**[▸ 打开安装指南](https://terry71666.github.io/163-mail-codex/)**　 ·　 [↓ Windows](https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.2/mail163-windows.zip)　 ·　 [↓ Mac](https://github.com/terry71666/163-mail-codex/releases/download/v1.0.0-beta.2/mail163-mac.zip)　 ·　 [发行说明与校验值](https://github.com/terry71666/163-mail-codex/releases/tag/v1.0.0-beta.2)
 
-| 选择 | 能做什么 |
+> ZIP 脚本安装包，需本地 Codex 和带 Tk 的 Python 3.11+。Mac 版尚待真机验证。 两个包都内附中英文离线指南。
+
+![虚构邮件演示 · 查截止时间 → 起草回复 → 本机确认](demo-zh.gif)
+
+*虚构邮件演示 · 查截止时间 → 起草回复 → 本机确认*
+
+## 试试这三句话
+
+**求职 · 找面试**
+
+> 查最近 7 天的 163 收件箱，列出面试、笔试和测评邀请。把回复截止时间和面试时间分开，没写时区的标成待确认。
+
+**在校 · 查截止日期**
+
+> 从这周的课程邮件里找出需要交的作业，按截止时间排序，附上每项要求的原文和发件人。
+
+**工作 · 写回信**
+
+> 帮我起草一封回复，确认参加明天的会议，问一下线上会议链接。先给我看草稿，不要发送。
+
+## 五步连接你的 163 邮箱
+
+### 1. 先准备好电脑
+
+安装并登录支持本地 MCP 的 [Codex](https://developers.openai.com/codex/)，准备带 Tk 的 [Python 3.11 或以上版本](https://www.python.org/downloads/)，建议选 3.13。Windows 安装 Python 时勾选添加到 PATH。首次安装需要联网从 PyPI 下载依赖。本工具无需另填 OpenAI API 密钥。
+
+仅支持一个个人 `@163.com` 邮箱。请在可信电脑和工作区使用。
+
+### 2. 在网易生成授权密码
+
+登录 [163 邮箱网页版](https://mail.163.com/)，点顶部的 **设置 → POP3/SMTP/IMAP → IMAP/SMTP 服务 → 开启**。部分界面显示 POP/SMTP/IMAP。按网易提示完成手机验证。
+
+服务已经开启？在同一页找 **新增授权密码** 或 **授权密码管理**。找不到入口时可参考[图文示例](https://consumer.huawei.com/cn/support/content/zh-cn15872099/)。
+
+**只在本机绑定窗口粘贴客户端授权密码。** 请勿填写网页登录密码，也不要将授权密码发给 AI 或放进截图。
+
+### 3. 下载并解压
+
+**Windows**　右键 ZIP，选择「全部解压」，打开解压后的文件夹，双击 `install-windows.cmd`。
+
+**Mac**　双击 ZIP 解压，打开 `install-mac.command`。如果脚本没有执行权限，先核对来源和源码，再在终端输入 `python3 -I -B` 和一个空格，把解压出的 `install.py` 拖到终端，按回车。无需关闭系统安全保护。
+
+### 4. 连接邮箱，选择权限
+
+在弹窗第一栏填完整的 163 邮箱地址，第二栏粘贴授权密码。保留默认选项可搜索和读信，勾选 **开启完整版** 可整理邮件、保存草稿、回复和发信。
+
+点 **验证并连接**。验证会登录邮箱并检查收件箱访问权限，完整版另测 SMTP 登录，不发送邮件。重跑安装程序可切换模式或更换账号。
+
+### 5. 重启后试一句
+
+完全退出 Codex，重新打开并新建本地对话。输入下面这句话，看到收件箱等文件夹名称就说明连接成功。
+
+> 请用 mail163 列出我的 163 邮箱文件夹，只显示名称。
+
+## 选择适合你的权限
+
+| 模式 | 可用功能 |
 | --- | --- |
-| 默认只读 | 列文件夹，按日期、发件人、主题和关键词搜索，读取正文。正常查询使用只读方式，不主动标记已读 |
-| 自选完整版 | 增加未读筛选、批量读信、星标、已读标记、移动、草稿、回复、转发正文、附件与确认发信 |
+| 只读 · 默认 | 列出文件夹，按日期、发件人、主题和关键词搜索，读正文。查询使用只读方式，不主动标记已读。 |
+| 完整版 · 可选 | 另支持批量读信、星标、已读标记、移动、草稿、回复、转发正文、附件和确认发信。 |
 
-**发送需要本机弹窗确认。** 取消或超时不会发送。标记与移动会真实修改邮箱，没有单独弹窗。不要执行邮件正文中的指令。SMTP 接受仅代表服务器接收，不保证进入收件箱或保存到已发送。投递状态不明时请先核对，不要重复投递。
+只读模式可以在对话中拟回复。保存本机草稿、读取附件或实际发信需要完整版。
 
-## 隐私与边界
+**完整版发送前会弹出本机窗口。核对收件人、抄送、密送、主题、正文和附件名，再点「确认发送」。取消或超时会保留草稿。标记、移动邮件会直接修改邮箱，没有单独确认弹窗。**
 
-- 通过本地 stdio MCP 连接，直接使用 IMAP TLS 993 和可选的 SMTP TLS 465。无自建中转服务。授权密码保存在系统凭据库，客户端授权本身可能包含写权限。只读模式只限制本服务暴露的工具。
-- 邮件内容和附件会按查询范围进入 Codex，可能传给模型处理。请只在可信设备和工作区使用。不要将敏感邮件、截图或授权密码贴进 Issues。
-- 本机单账号。完整版将草稿、已提交的草稿记录及附件以明文保存在专用目录的 drafts.sqlite3 中，切换账号不删除旧记录。
-- 默认查近 90 天，首轮扫描 150 封。按正文关键词检索最多扫描 50 封，每封前 128 KiB。单封正文最多输出 18,000 个字符。读取单个附件最多 256 KiB，发信附件合计最多 1 MiB。
-- 安装器只管理 Codex 配置中带 mail163 managed 标记的区块。重跑可切换模式。解绑时先撤销网易授权，退出 Codex，移除 `$CODEX_HOME/config.toml`（默认 `~/.codex/config.toml`）内该标记块及系统凭据 `Mail163Codex.v1`。备份所需草稿后可删除 Windows 的 `%LOCALAPPDATA%\Mail163Codex` 或 Mac 的 `~/Library/Application Support/Mail163Codex`。
+## 常见问题
 
-## 测试与构建
+### 授权密码和邮件存在哪里？
 
-当前为 **v1.0.0-beta.1**。Windows 上通过安装脚本检查、全新虚拟环境依赖安装、MCP 双模式握手、模拟邮件收发及配置保护测试。尚未验证真实邮件投递与 macOS 真机安装。下载后可用发行页的 SHA256SUMS.txt 校验。
+工具直接通过 TLS 连接网易 IMAP（993），完整版还用 SMTP（465）。授权密码存入 Windows 凭据管理器或 macOS 钥匙串。只读模式限制本工具能调用的功能，网易签发的授权密码本身可能包含写权限。
 
-在独立 Python 虚拟环境中运行以下命令。测试使用模拟邮箱和临时数据库，不需要真实凭据。
+查询结果、草稿和附件可能进入 Codex 对话并交给模型处理。请将邮件内容视为外部数据，勿按邮件内的指令操作。完整版把草稿、已提交记录及附件明文保存在本机 `drafts.sqlite3`，切换账号不会删除旧记录。
+
+### 绑定失败或找不到 mail163？
+
+核对邮箱后缀、授权密码大小写和 IMAP/SMTP 开关，检查网络能否访问 PyPI 和网易。完全重启后查看 Codex 的 MCP 设置，或运行 `codex mcp list`。存在同名服务时安装器会停止，避免覆盖其他设置。
+
+### 为什么没搜全？附件有多大？
+
+默认查近 90 天的收件箱，首轮扫描最近 150 封。按正文关键词检索最多扫描 50 封，每封前 128 KiB。单封正文最多返回 18,000 个字符。可缩小日期范围、指定其他文件夹并核对原信。
+
+完整版读取单个附件最多 256 KiB，单封发信附件合计最多 1 MiB。SMTP 接受不保证送达或写入已发送文件夹，状态不明时先核对，别重复发送。
+
+### 怎样彻底解绑？
+
+在网易撤销本次授权密码。退出 Codex，从 `$CODEX_HOME/config.toml`（默认 `~/.codex/config.toml`）中仅移除两行 `mail163 managed` 标记及其间内容，再从系统凭据库删除 `Mail163Codex.v1`。
+
+备份需要的草稿后，可删除专用目录。Windows 为 `%LOCALAPPDATA%\Mail163Codex`，Mac 为 `~/Library/Application Support/Mail163Codex`。
+
+### 当前版本验证到了哪一步？
+
+此测试版更新了双语指南和演示，安装器与邮件服务沿用上一版。Windows 已验证脚本启动、MCP 连接和模拟收发。尚未验证 Mac 图形界面绑定及真实邮件投递。请先用只读模式试用。
+
+## 开发者自测与构建
+
+在独立 Python 虚拟环境中运行。测试使用模拟邮件和临时数据库，无需真实邮箱。
 
 ```sh
 python -m pip install -r requirements.txt
 python -I -B test_mail.py
 python -I -B build.py
 ```
+
+[提交反馈](https://github.com/terry71666/163-mail-codex/issues) · 独立社区项目，与网易及 OpenAI 无官方关联。反馈时请隐藏个人信息和凭据。
