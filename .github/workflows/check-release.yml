@@ -1,45 +1,55 @@
-name: Add verified Windows interface previews
+name: Mail163 app on macOS 26
 on:
   push:
     branches: ['test/desktop-v2']
     paths: ['.github/workflows/check-release.yml']
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  previews:
-    if: github.repository == 'terry71666/163-mail-codex' && github.ref == 'refs/heads/test/desktop-v2' && github.actor == 'terry71666'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-      actions: read
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-26-intel
+            arch: x64
+            package: Intel
+          - os: macos-26
+            arch: arm64
+            package: AppleSilicon
+    name: ${{ matrix.package }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - name: Attach the four empty setup previews from the completed rendering check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        shell: bash
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12.10'
+          architecture: ${{ matrix.arch }}
+      - name: Prepare isolated build tools
         run: |
-          set -euo pipefail
-          gh run download 49627032724 --name setup-previews --dir previews
-          python3 - <<'PY'
-          import base64, hashlib, json, os, pathlib, subprocess
-          approved = {
-              "setup-zh.png": "81462adbe45652efc62947ad33096544753f99de4eae0eb8c8a11a33922315d8",
-              "setup-en.png": "5e67cb967f760d6b0b941f0b4ba006ee1b3cfc98a10bacfe6a43ad185438b81a",
-              "help-zh.png": "74a4897963a2bf7f6cda5d3049080907c71260cefa8bd7af8cea3c27db2b739a",
-              "help-en.png": "1ad253b3bbf9416c1c1fda56207fa09bbc8b7d2eb2d0d9d37f0bbb534ce78822",
-          }
-          additions = []
-          for name, digest in approved.items():
-              data = pathlib.Path("previews", name).read_bytes()
-              if hashlib.sha256(data).hexdigest() != digest.lower():
-                  raise SystemExit("Unexpected image content: " + name)
-              additions.append({"path": "previews/" + name, "contents": base64.b64encode(data).decode("ascii")})
-          variables = {"input": {
-              "branch": {"repositoryNameWithOwner": os.environ["GH_REPO"], "branchName": "test/desktop-v2"},
-              "message": {"headline": "Add blank bilingual Windows binding and app password screens"},
-              "expectedHeadOid": os.environ["GITHUB_SHA"], "fileChanges": {"additions": additions},
-          }}
-          query = "mutation($input: CreateCommitOnBranchInput!) {createCommitOnBranch(input:$input) {commit {oid}}}"
-          subprocess.run(["gh","api","graphql","--input","-"], input=json.dumps({"query":query,"variables":variables}), text=True, check=True)
-          PY
+          sw_vers
+          uname -m
+          python -c "import platform, tkinter; print(platform.platform(),platform.machine(),tkinter.TkVersion)"
+          python -m pip install --disable-pip-version-check -r requirements-build.txt
+          python -m pip check
+      - name: Mail, cache, permissions, drafts and rollback
+        run: python -I -B test_mail.py
+      - name: Build executable with bundled runtime
+        run: python -I -B package_desktop.py
+        env:
+          PYINSTALLER_STRICT_BUNDLE_CODESIGN_ERROR: '1'
+      - name: Open and verify the actual package without Python on PATH
+        run: python -I -B test_desktop.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.package }}
+          path: dist/Mail163-*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
