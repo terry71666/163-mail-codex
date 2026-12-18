@@ -10,6 +10,8 @@ Find a message, read the original and draft a reply in the same chat. No forward
 
 Windows x64 · 24.4 MiB · Read-only by default. You approve each send.
 
+[Read-only MCP configuration](MCP.md) · [TensorBlock profile](https://www.tensorblock.co/mcp/servers/github-terry71666-163-mail-codex-66c7f02d)
+
 Unsigned beta. Check the source and SHA-256 before opening.
 
 > “Find the interview invitation in my 163 inbox.”

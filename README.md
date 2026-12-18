@@ -10,6 +10,8 @@
 
 Windows x64 · 24.4 MiB · 默认只读，发信前由你确认。
 
+[手动配置只读 MCP](MCP.md#中文说明)　·　[TensorBlock 主页](https://www.tensorblock.co/mcp/servers/github-terry71666-163-mail-codex-66c7f02d)
+
 测试版未签名，打开前请核对来源和 SHA-256。
 
 > 「帮我找一下 163 邮箱里那封面试邀请。」
